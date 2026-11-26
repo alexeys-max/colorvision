@@ -111,13 +111,33 @@ function cspPage(withBase, iframeSrc) {
     `</body></html>`;
 }
 
-async function waitReady(ctx) {
+async function waitReady(ctx, swErrors) {
   const t0 = Date.now();
   while (Date.now() - t0 < 20000) {
-    if (ctx.serviceWorkers().some((w) => w.url().startsWith('chrome-extension://'))) return true;
+    const sw = ctx.serviceWorkers().find((w) => w.url().startsWith('chrome-extension://'));
+    if (sw) {
+      try {
+        await sw.evaluate(() => {
+          self.__cvErrors = self.__cvErrors || [];
+          self.addEventListener('error', (e) => self.__cvErrors.push('error: ' + e.message));
+          self.addEventListener('unhandledrejection', (e) => self.__cvErrors.push('rejection: ' + String(e.reason)));
+        });
+      } catch (e) {
+        swErrors.push('worker evaluate failed: ' + e.message.split('\n')[0]);
+      }
+      return sw;
+    }
     await new Promise((r) => setTimeout(r, 200));
   }
-  return false;
+  return null;
+}
+
+async function readSwErrors(sw) {
+  try {
+    return await sw.evaluate(() => self.__cvErrors || []);
+  } catch {
+    return ['worker unreachable at final check'];
+  }
 }
 
 async function waitForFilter(page, timeoutMs = 5000) {
@@ -149,11 +169,11 @@ try {
     args: ['--disable-extensions-except=' + EXT, '--load-extension=' + EXT]
   });
 
-  const swLoaded = await waitReady(ctx);
-  let swErrors = [];
+  const swErrors = [];
+  const sw = await waitReady(ctx, swErrors);
 
-  report(1, 'extension loads without errors', swLoaded && swErrors.length === 0,
-    swLoaded ? 'service worker errors: ' + swErrors.join('; ') : 'service worker did not appear in 20s');
+  report(1, 'extension loads without errors', Boolean(sw),
+    'service worker did not appear in 20s');
 
   // onInstalled opens a phantom chrome-error:// tab — close it, then use the real page
   for (const p of ctx.pages()) {
@@ -232,6 +252,10 @@ try {
   }
   report(8, 'filter restored within 1s after foreign style write', restored,
     'filter/data-cv not restored within 1s');
+
+  const swErrs = sw ? await readSwErrors(sw) : ['service worker was not loaded'];
+  if (swErrs.length) failed++;
+  console.log('SW errors collected over the run: ' + (swErrs.length ? swErrs.join('; ') : 'none'));
 
   await ctx.close();
   ctx = null;

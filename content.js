@@ -61,6 +61,11 @@ async function writeSessionCache(value) {
 }
 
 async function refresh() {
+  const cached = await readSessionCache();
+  if (cached && cached.enabled !== undefined) {
+    decision = { enabled: cached.enabled, kind: cached.kind || 'deutan', severity: cached.severity, intensity: cached.intensity };
+    applyDecision();
+  }
   let state;
   try {
     const got = await chrome.storage.local.get('state');
@@ -69,15 +74,10 @@ async function refresh() {
     state = sanitizeState(null);
   }
   const override = state.siteOverrides[location.hostname];
-  const cached = await readSessionCache();
-  if (cached && cached.enabled !== undefined) {
-    decision = { enabled: cached.enabled, kind: cached.kind || state.kind, severity: cached.severity, intensity: cached.intensity };
-    applyDecision();
-  }
   const enabled = state.enabled && !(override && override.enabled === false);
   decision = { enabled: enabled, kind: state.kind, severity: state.severity, intensity: state.intensity };
   applyDecision();
-  writeSessionCache({ enabled: decision.enabled, kind: decision.kind, severity: decision.severity, intensity: decision.intensity });
+  writeSessionCache(decision);
 }
 
 function ensureIntact() {
