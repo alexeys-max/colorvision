@@ -1,0 +1,34 @@
+# Color Vision
+
+A Chrome extension (Manifest V3) that corrects color perception for color-blind users.
+
+**Free forever. No accounts. No servers. No data collection.**
+
+Color Vision adjusts how web pages are displayed so that colors become distinguishable
+for people with red-green color vision deficiency (protanopia / deuteranopia) and other
+types of color blindness — about 8% of men and 0.5% of women.
+
+## Privacy
+
+Color Vision works 100% locally:
+
+- **No data collection.** Nothing about you or the pages you visit ever leaves your browser.
+- **No external requests.** The extension talks to no server, ever.
+- **No accounts, no analytics, no tracking.**
+
+This is a hard design constraint, not a policy promise: the extension contains no network
+code at all.
+
+## Status
+
+Early development. The first working version is in progress — see the
+[Releases](https://github.com/alexeys-max/colorvision/releases) page and the Web Store
+listing when it appears.
+
+## Links
+
+- Project home: [aktivbruecke.de](https://aktivbruecke.de)
+
+## License
+
+[MIT](LICENSE) — Copyright (c) 2026 Alex

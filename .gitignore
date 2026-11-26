@@ -1,0 +1,5 @@
+# Local tooling artifacts must never leak into the public repo
+.claude/
+*.log
+.DS_Store
+Thumbs.db
