@@ -27,6 +27,14 @@ listing when it appears.
 
 ## What's new
 
+### v0.4.0 (2026-11-26) — color correction math
+
+Real daltonization replaces the placeholder filter: the canonical Fidaner 2005 procedure
+with Machado 2009 simulation matrices in linear RGB, collapsed into a single 3×3 matrix
+per filter. Severity (0.1–1.0, all 11 Machado steps with lerp) and intensity (0–1, default
+0.6) are independent parameters. Verified references live in `tests/reference/`
+(derivation, double-pass ΔE2000 metrics, out-of-gamut fractions).
+
 ### v0.3.0 (2026-11-26) — filter mechanics
 
 Top-frame content script: SVG filter injection with per-injection id token,

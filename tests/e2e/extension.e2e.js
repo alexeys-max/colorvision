@@ -175,6 +175,17 @@ try {
   report(1, 'extension loads without errors', Boolean(sw),
     'service worker did not appear in 20s');
 
+  // Seed an identity pipeline (severity 0): filter math (E3) makes the deutan default
+  // non-identity, so the no-double-application and identity-pipeline criteria (6/7)
+  // run against severity 0, not the deutan default.
+  if (sw) {
+    await sw.evaluate(async () => {
+      await chrome.storage.local.set({
+        state: { schema: 1, enabled: true, kind: 'deutan', severity: 0, intensity: 0, panelPosition: { x: 16, y: 16 }, siteOverrides: {} }
+      });
+    }).catch((e) => console.log('state seeding failed: ' + e.message.split('\n')[0]));
+  }
+
   // onInstalled opens a phantom chrome-error:// tab — close it, then use the real page
   for (const p of ctx.pages()) {
     if (p.url() !== 'about:blank') await p.close().catch(() => {});

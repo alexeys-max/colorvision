@@ -4,6 +4,9 @@ let decision = { enabled: false, kind: 'deutan', severity: 1.0, intensity: 0.6 }
 let mutationRepairs = 0;
 let svgId = null;
 let filterId = null;
+let svgKind = null;
+let svgSeverity = null;
+let svgIntensity = null;
 
 function sanitizeState(state) {
   const s = state && typeof state === 'object' ? state : {};
@@ -22,12 +25,24 @@ function sanitizeState(state) {
 function applyDecision() {
   const html = document.documentElement;
   if (decision.enabled) {
-    if (!svgId || !document.getElementById(svgId)) {
+    const svgPresent = Boolean(svgId && document.getElementById(svgId));
+    const paramsChanged = svgPresent && (svgKind !== decision.kind || svgSeverity !== decision.severity || svgIntensity !== decision.intensity);
+    if (!svgPresent || paramsChanged) {
+      if (paramsChanged) {
+        const stale = document.getElementById(svgId);
+        if (stale) stale.remove();
+        svgId = null;
+        filterId = null;
+      }
+      {
       const svgMarkup = CV.buildFilterSvg(decision.kind, decision.severity, decision.intensity);
       const token = (svgMarkup.match(/cv-f-([a-z0-9]+)/) || [])[1];
       if (!token) return;
       svgId = 'cv-svg-' + token;
       filterId = 'cv-f-' + token;
+      svgKind = decision.kind;
+      svgSeverity = decision.severity;
+      svgIntensity = decision.intensity;
       const holder = document.createElement('div');
       holder.innerHTML = svgMarkup;
       const svg = holder.firstChild;
@@ -36,6 +51,7 @@ function applyDecision() {
       svg.style.height = '0';
       svg.style.pointerEvents = 'none';
       html.insertBefore(svg, html.firstChild);
+      }
     }
     html.style.setProperty('filter', 'url(#' + filterId + ')', 'important');
     html.dataset.cv = 'on';

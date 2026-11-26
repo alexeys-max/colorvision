@@ -1,0 +1,38 @@
+[
+  {
+    "kind": "protan",
+    "severity": 1,
+    "intensity": 1,
+    "outOfGamutFraction": 0.8646
+  },
+  {
+    "kind": "protan",
+    "severity": 1,
+    "intensity": 0.6,
+    "outOfGamutFraction": 0.7554
+  },
+  {
+    "kind": "deutan",
+    "severity": 1,
+    "intensity": 1,
+    "outOfGamutFraction": 0.9081
+  },
+  {
+    "kind": "deutan",
+    "severity": 1,
+    "intensity": 0.6,
+    "outOfGamutFraction": 0.8188
+  },
+  {
+    "kind": "tritan",
+    "severity": 1,
+    "intensity": 1,
+    "outOfGamutFraction": 0.9169
+  },
+  {
+    "kind": "tritan",
+    "severity": 1,
+    "intensity": 0.6,
+    "outOfGamutFraction": 0.8237
+  }
+]

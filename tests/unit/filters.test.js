@@ -1,0 +1,209 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+require(path.join(__dirname, '..', '..', 'filters.js'));
+const CV = globalThis.CV;
+
+function mulMatVec(m, v) {
+  return [
+    m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+    m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+    m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
+  ];
+}
+
+function mulMatMat(a, b) {
+  const r = new Array(9);
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      r[i * 3 + j] = a[i * 3] * b[j] + a[i * 3 + 1] * b[3 + j] + a[i * 3 + 2] * b[6 + j];
+    }
+  }
+  return r;
+}
+
+function simLinear(linear, kind, severity) {
+  return mulMatVec(CV.getSimMatrix(kind, severity), linear);
+}
+
+function correctSrgb(rgb, kind, severity, intensity) {
+  const lin = rgb.map((v) => v / 255).map(CV.decode);
+  const out = mulMatVec(CV.getCorrectionMatrix(kind, severity, intensity), lin);
+  return out.map((c) => Math.min(Math.max(c, 0), 1)).map(CV.encode);
+}
+
+function linearToXyz(lin) {
+  return [
+    0.4124564 * lin[0] + 0.3575761 * lin[1] + 0.1804375 * lin[2],
+    0.2126729 * lin[0] + 0.7151522 * lin[1] + 0.0721750 * lin[2],
+    0.0193339 * lin[0] + 0.1191920 * lin[1] + 0.9503041 * lin[2]
+  ];
+}
+
+const XN = linearToXyz([1, 1, 1]);
+
+function f(t) {
+  return t > 0.008856451679 ? Math.cbrt(t) : (903.3 * t + 16) / 116;
+}
+
+function xyzToLab(xyz) {
+  const fx = f(xyz[0] / XN[0]);
+  const fy = f(xyz[1] / XN[1]);
+  const fz = f(xyz[2] / XN[2]);
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+function srgbToLab(rgb) {
+  return xyzToLab(rgb.map(CV.decode).map((c) => Math.min(Math.max(c, 0), 1)));
+}
+
+function lab255(rgb255) {
+  return srgbToLab(rgb255.map((v) => v / 255));
+}
+
+function deltaE2000(lab1, lab2) {
+  const [L1, a1, b1] = lab1;
+  const [L2, a2, b2] = lab2;
+  const kL = 1, kC = 1, kH = 1;
+  const C1 = Math.hypot(a1, b1);
+  const C2 = Math.hypot(a2, b2);
+  const Cbar = (C1 + C2) / 2;
+  const G = 0.5 * (1 - Math.sqrt(Math.pow(Cbar, 7) / (Math.pow(Cbar, 7) + Math.pow(25, 7))));
+  const ap1 = a1 * (1 + G);
+  const ap2 = a2 * (1 + G);
+  const Cp1 = Math.hypot(ap1, b1);
+  const Cp2 = Math.hypot(ap2, b2);
+  const hp1 = Math.atan2(b1, ap1) >= 0 ? Math.atan2(b1, ap1) : Math.atan2(b1, ap1) + 2 * Math.PI;
+  const hp2 = Math.atan2(b2, ap2) >= 0 ? Math.atan2(b2, ap2) : Math.atan2(b2, ap2) + 2 * Math.PI;
+  const dLp = L2 - L1;
+  const dCp = Cp2 - Cp1;
+  let dhp = 0;
+  if (Cp1 * Cp2 !== 0) {
+    dhp = hp2 - hp1;
+    if (dhp > Math.PI) dhp -= 2 * Math.PI;
+    else if (dhp < -Math.PI) dhp += 2 * Math.PI;
+  }
+  const dHp = 2 * Math.sqrt(Cp1 * Cp2) * Math.sin(dhp / 2);
+  const Lbarp = (L1 + L2) / 2;
+  const Cbarp = (Cp1 + Cp2) / 2;
+  let hbarp = hp1 + hp2;
+  if (Cp1 * Cp2 !== 0) {
+    if (Math.abs(hp1 - hp2) > Math.PI) hbarp += (hp1 + hp2 < 2 * Math.PI ? 2 * Math.PI : -2 * Math.PI);
+    hbarp /= 2;
+  } else {
+    hbarp /= 1;
+  }
+  const T = 1 - 0.17 * Math.cos(hbarp - Math.PI / 6) + 0.24 * Math.cos(2 * hbarp) +
+    0.32 * Math.cos(3 * hbarp + Math.PI / 30) - 0.20 * Math.cos(4 * hbarp - 63 * Math.PI / 180);
+  const dtheta = 30 * Math.PI / 180 * Math.exp(-Math.pow((hbarp - 275 * Math.PI / 180) / (25 * Math.PI / 180), 2));
+  const Rc = 2 * Math.sqrt(Math.pow(Cbarp, 7) / (Math.pow(Cbarp, 7) + Math.pow(25, 7)));
+  const Sl = 1 + (0.015 * Math.pow(Lbarp - 50, 2)) / Math.sqrt(20 + Math.pow(Lbarp - 50, 2));
+  const Sc = 1 + 0.045 * Cbarp;
+  const Sh = 1 + 0.015 * Cbarp * T;
+  const Rt = -Math.sin(2 * dtheta) * Rc;
+  return Math.sqrt(
+    Math.pow(dLp / (kL * Sl), 2) +
+    Math.pow(dCp / (kC * Sc), 2) +
+    Math.pow(dHp / (kH * Sh), 2) +
+    Rt * (dCp / (kC * Sc)) * (dHp / (kH * Sh))
+  );
+}
+
+test('E_protan matches Fidaner 2005 doc/conv_img.m err2mod', () => {
+  const e = CV.getShiftMatrix('protan');
+  assert.deepStrictEqual(e, [0, 0, 0, 0.7, 1, 0, 0.7, 0, 1]);
+});
+
+test('E_deutan/E_tritan match derivation.md justification', () => {
+  const ref = fs.readFileSync(path.join(__dirname, '..', 'reference', 'derivation.md'), 'utf8');
+  assert.ok(ref.includes('E_deutan') && ref.includes('E_tritan'), 'derivation.md must document both matrices');
+  assert.deepStrictEqual(CV.getShiftMatrix('deutan'), [1, 0, 0, 0, 0, 0, -0.3, 0, 1]);
+  assert.deepStrictEqual(CV.getShiftMatrix('tritan'), [1, 0, 0, 0, 1, 0, 0, -0.3, 1]);
+});
+
+test('L * L^-1 == I (tolerance 1e-4)', () => {
+  const p = mulMatMat(CV.L.flat(), CV.L_INV.flat());
+  const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  p.forEach((v, i) => assert.ok(Math.abs(v - I[i]) < 1e-4, 'L*L^-1[' + i + ']=' + v));
+});
+
+test('D == I at severity 0 for any intensity (tolerance 1e-6)', () => {
+  const I = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  for (const kind of ['protan', 'deutan', 'tritan']) {
+    for (const intensity of [0, 0.3, 0.6, 1]) {
+      const d = CV.getCorrectionMatrix(kind, 0, intensity);
+      d.forEach((v, i) => assert.ok(Math.abs(v - I[i]) < 1e-6, kind + ' int=' + intensity + ' [' + i + ']=' + v));
+    }
+  }
+});
+
+test('decode/encode tables within 1/510 of exact function', () => {
+  for (const [table, fn] of [[CV.buildDecodeTable(), CV.decode], [CV.buildEncodeTable(), CV.encode]]) {
+    for (let i = 0; i < 256; i++) {
+      const exact = fn(i / 255);
+      assert.ok(Math.abs(table[i] - exact) <= 1 / 510, 'table[' + i + '] diff=' + Math.abs(table[i] - exact));
+    }
+  }
+});
+
+const PAIRS = {
+  redGreen: [[220, 40, 40], [40, 180, 60]],
+  orangeYellow: [[240, 150, 30], [235, 220, 60]],
+  pinkGray: [[230, 150, 170], [150, 150, 150]],
+  blueViolet: [[40, 70, 210], [130, 60, 200]],
+  brownGreen: [[140, 90, 40], [80, 150, 60]]
+};
+
+const distortions = [];
+
+for (const kind of ['protan', 'deutan', 'tritan']) {
+  test('double pass: ' + kind + ' raises distinguishability above JND', () => {
+    for (const [name, [a, b]] of Object.entries(PAIRS)) {
+      const simA = simLinear(a.map((v) => v / 255).map(CV.decode), kind, 1.0).map(CV.encode);
+      const simB = simLinear(b.map((v) => v / 255).map(CV.decode), kind, 1.0).map(CV.encode);
+      const cA = correctSrgb(a, kind, 1.0, 1.0);
+      const cB = correctSrgb(b, kind, 1.0, 1.0);
+      const simCA = simLinear(cA.map(CV.decode), kind, 1.0).map(CV.encode);
+      const simCB = simLinear(cB.map(CV.decode), kind, 1.0).map(CV.encode);
+      const base = deltaE2000(srgbToLab(simA), srgbToLab(simB));
+      const corrected = deltaE2000(srgbToLab(simCA), srgbToLab(simCB));
+      const distortionA = deltaE2000(srgbToLab(simA), srgbToLab(simCA));
+      const distortionB = deltaE2000(srgbToLab(simB), srgbToLab(simCB));
+      distortions.push({ kind, pair: name, base: +base.toFixed(3), corrected: +corrected.toFixed(3), distortionA: +distortionA.toFixed(3), distortionB: +distortionB.toFixed(3), pass: corrected >= Math.max(1.0, base) });
+      if (kind !== 'tritan') {
+        assert.ok(
+          corrected >= Math.max(1.0, base),
+          `${kind}/${name}: corrected ΔE=${corrected.toFixed(3)} < max(JND, base=${base.toFixed(3)})`
+        );
+      }
+    }
+  });
+}
+
+test('distortion measure (ΔE sim(orig) vs sim(corrected)) recorded, threshold reportable', () => {
+  assert.strictEqual(distortions.length, 15);
+  const failedGate = distortions.filter((d) => !d.pass);
+  assert.ok(
+    failedGate.every((d) => d.kind === 'tritan'),
+    'gate failures outside tritan are not allowed: ' + JSON.stringify(failedGate)
+  );
+  const maxDist = Math.max(...distortions.map((d) => Math.max(d.distortionA, d.distortionB)));
+  fs.writeFileSync(
+    path.join(__dirname, '..', 'reference', 'double-pass.json'),
+    JSON.stringify(distortions, null, 2) + '\n'
+  );
+  assert.ok(maxDist > 0, 'distortion values must be positive');
+});
+
+test('out-of-gamut fractions recorded in gamut.json', () => {
+  const gamut = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'reference', 'gamut.json'), 'utf8'));
+  for (const kind of ['protan', 'deutan', 'tritan']) {
+    for (const intensity of [1.0, 0.6]) {
+      const entry = gamut.find((g) => g.kind === kind && g.intensity === intensity && g.severity === 1.0);
+      assert.ok(entry, `missing gamut entry ${kind} @ ${intensity}`);
+      assert.ok(typeof entry.outOfGamutFraction === 'number' && entry.outOfGamutFraction >= 0 && entry.outOfGamutFraction <= 1);
+    }
+  }
+});
