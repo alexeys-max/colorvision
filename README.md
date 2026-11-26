@@ -27,6 +27,14 @@ listing when it appears.
 
 ## What's new
 
+### v0.3.0 (2026-11-26) — filter mechanics
+
+Top-frame content script: SVG filter injection with per-injection id token,
+CSSOM application (`!important`), `storage.onChanged` reactivity, per-site
+overrides, self-healing against page style writes, zero-flash session cache.
+E2E suite (Playwright): 8 criteria incl. strict CSP, `<base href>`, iframe
+coverage without double application.
+
 ### v0.2.0 (2026-11-26) — skeleton
 
 Extension skeleton: manifest (MV3, 4 locales, commands), popup/panel scaffolding,

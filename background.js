@@ -1,1 +1,13 @@
-// Service worker: added in E2 (plan section 3.4/2.5).
+try {
+  chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
+} catch (e) {}
+
+chrome.runtime.onStartup.addListener(() => {
+  try {
+    chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
+  } catch (e) {}
+});
+
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details.reason === 'install') chrome.tabs.create({ url: 'onboarding.html' });
+});

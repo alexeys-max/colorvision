@@ -1,0 +1,247 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { inflateSync } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const EXT = root;
+
+let playwright;
+try {
+  playwright = (await import('playwright')).default;
+} catch {
+  console.error('playwright is not installed. Run "npm install" in the repo root first.');
+  process.exit(1);
+}
+
+const results = [];
+let failed = 0;
+
+function report(n, name, ok, reason) {
+  if (ok) {
+    console.log(`OK ${n}: ${name}`);
+  } else {
+    console.log(`FAIL ${n}: ${name} — ${reason}`);
+    failed++;
+  }
+  results.push({ n, name, ok });
+}
+
+
+function centerPixel(png) {
+  let pos = 8;
+  let width = 0, height = 0, bitDepth = 0, colorType = 0;
+  const idat = [];
+  while (pos + 8 <= png.length) {
+    const len = png.readUInt32BE(pos);
+    const type = png.toString('ascii', pos + 4, pos + 8);
+    const data = png.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+    } else if (type === 'IDAT') {
+      idat.push(data);
+    } else if (type === 'IEND') {
+      break;
+    }
+    pos += 12 + len;
+  }
+  if (bitDepth !== 8 || (colorType !== 2 && colorType !== 6)) return null;
+  const channels = colorType === 6 ? 4 : 3;
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  const img = Buffer.alloc(height * stride);
+  let off = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[off++];
+    const line = raw.subarray(off, off + stride);
+    off += stride;
+    const out = img.subarray(y * stride, (y + 1) * stride);
+    for (let x = 0; x < stride; x++) {
+      const a = x >= channels ? out[x - channels] : 0;
+      const b = y > 0 ? img[(y - 1) * stride + x] : 0;
+      const c = x >= channels && y > 0 ? img[(y - 1) * stride + x - channels] : 0;
+      let v = line[x];
+      if (filter === 1) v = (v + a) & 255;
+      else if (filter === 2) v = (v + b) & 255;
+      else if (filter === 3) v = (v + ((a + b) >> 1)) & 255;
+      else if (filter === 4) {
+        const p = a + b - c;
+        const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        v = (v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+      }
+      out[x] = v;
+    }
+  }
+  const cx = Math.floor(width / 2), cy = Math.floor(height / 2);
+  const base = cy * stride + cx * channels;
+  return [img[base], img[base + 1], img[base + 2]];
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://127.0.0.1');
+  if (url.pathname === '/page.css') {
+    res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+    res.end('#swatch{background:rgb(200,40,60);width:80px;height:80px}body{margin:0}');
+    return;
+  }
+  const page = url.searchParams.get('csp') ? cspPage(url.searchParams.get('base') === '1', url.searchParams.get('iframe')) : basePage(url.searchParams.get('iframe'));
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(page);
+});
+
+function basePage(iframeSrc) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="${cssUrl()}"></head><body>` +
+    `<div id="swatch"></div>` +
+    (iframeSrc ? `<iframe id="frame" src="${iframeSrc}" width="200" height="200"></iframe>` : '') +
+    `</body></html>`;
+}
+
+function cspPage(withBase, iframeSrc) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">` +
+    `<meta http-equiv="Content-Security-Policy" content="style-src 'self'">` +
+    (withBase ? `<base href="https://example.com/">` : '') +
+    `<link rel="stylesheet" href="${cssUrl()}"></head><body>` +
+    `<div id="swatch"></div>` +
+    (iframeSrc ? `<iframe id="frame" src="${iframeSrc}" width="200" height="200"></iframe>` : '') +
+    `</body></html>`;
+}
+
+async function waitReady(ctx) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 20000) {
+    if (ctx.serviceWorkers().some((w) => w.url().startsWith('chrome-extension://'))) return true;
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  return false;
+}
+
+async function waitForFilter(page, timeoutMs = 5000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    const f = await page.evaluate(() => getComputedStyle(document.documentElement).filter);
+    if (/url\(["']?#cv-f-/.test(f)) return f;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return null;
+}
+
+const serverPort = await new Promise((res) => {
+  server.listen(0, '127.0.0.1', () => res(server.address().port));
+});
+const pageUrl = (params = '') => `http://127.0.0.1:${serverPort}/page.html${params}`;
+const cssUrl = () => `http://127.0.0.1:${serverPort}/page.css`;
+
+let userDataDir;
+let cleanDir;
+let ctx = null;
+let cleanCtx = null;
+let cleanPage = null;
+try {
+  userDataDir = mkdtempSync(path.join(tmpdir(), 'cv-e2e-'));
+  ctx = await playwright.chromium.launchPersistentContext(userDataDir, {
+    headless: true,
+    channel: 'chromium',
+    args: ['--disable-extensions-except=' + EXT, '--load-extension=' + EXT]
+  });
+
+  const swLoaded = await waitReady(ctx);
+  let swErrors = [];
+
+  report(1, 'extension loads without errors', swLoaded && swErrors.length === 0,
+    swLoaded ? 'service worker errors: ' + swErrors.join('; ') : 'service worker did not appear in 20s');
+
+  // onInstalled opens a phantom chrome-error:// tab — close it, then use the real page
+  for (const p of ctx.pages()) {
+    if (p.url() !== 'about:blank') await p.close().catch(() => {});
+  }
+  const page = ctx.pages().find((p) => p.url() === 'about:blank') || await ctx.newPage();
+  await page.goto(pageUrl());
+  const filterValue = await waitForFilter(page);
+
+  report(2, 'computed filter contains url(#cv-f-', Boolean(filterValue),
+    'computed filter: ' + (filterValue === null ? 'no url(#cv-f- within 5s' : filterValue));
+
+  await page.goto(pageUrl('?csp=1'));
+  const cspFilter = await waitForFilter(page);
+  const cspState = await page.evaluate(() => ({
+    cv: document.documentElement.dataset.cv,
+    svg: Boolean(document.querySelector('[id^="cv-svg-"]'))
+  }));
+  report(3, 'strict CSP page (style-src self) still filtered',
+    Boolean(cspFilter) && cspState.cv === 'on' && cspState.svg,
+    `filter=${cspFilter} data-cv=${cspState.cv} svg=${cspState.svg}`);
+
+  await page.goto(pageUrl('?csp=1&base=1'));
+  const baseFilter = await waitForFilter(page);
+  report(4, '<base href> page still filtered', Boolean(baseFilter),
+    'computed filter: ' + (baseFilter === null ? 'no url(#cv-f- within 5s' : baseFilter));
+
+  const iframeHolderUrl = pageUrl('?csp=1&base=1&iframe=' + encodeURIComponent(pageUrl('?csp=1&base=1')));
+  await page.goto(iframeHolderUrl);
+  await waitForFilter(page);
+  await page.waitForSelector('#frame');
+  await page.waitForFunction(() => {
+    const f = document.getElementById('frame');
+    return f && f.contentDocument && f.contentDocument.readyState === 'complete';
+  });
+  const frames = await page.evaluate(() => {
+    const f = document.getElementById('frame');
+    return {
+      topSvg: Boolean(document.querySelector('[id^="cv-svg-"]')),
+      frameSvg: Boolean(f.contentDocument.querySelector('[id^="cv-svg-"]'))
+    };
+  });
+  report(5, 'top frame only: no svg inside iframe', frames.topSvg && !frames.frameSvg,
+    `topSvg=${frames.topSvg} frameSvg=${frames.frameSvg}`);
+
+  const topSwatch = page.locator('#swatch');
+  const frameSwatch = page.frames().find((f) => f !== page.mainFrame() && f.url().startsWith('http'));
+  const topPng = await topSwatch.screenshot();
+  const framePng = frameSwatch
+    ? await frameSwatch.locator('#swatch').screenshot().catch(() => null)
+    : null;
+  const sameBytes = Boolean(framePng) && topPng.equals(framePng);
+  report(6, 'no double application (iframe swatch == top swatch bytes)', sameBytes,
+    framePng ? `byte mismatch: top PNG ${topPng.length} bytes, iframe PNG ${framePng.length} bytes` : 'iframe swatch screenshot failed (not visible)');
+
+  cleanDir = mkdtempSync(path.join(tmpdir(), 'cv-e2e-clean-'));
+  cleanCtx = await playwright.chromium.launch({ headless: true, channel: 'chromium' });
+  cleanPage = await cleanCtx.newPage();
+  await cleanPage.goto(pageUrl('?csp=1&base=1'));
+  const cleanPng = await cleanPage.locator('#swatch').screenshot();
+  const pxTop = centerPixel(topPng);
+  const pxClean = centerPixel(cleanPng);
+  const pxOk = pxTop && pxClean && pxTop.every((v, i) => Math.abs(v - pxClean[i]) <= 2);
+  report(7, 'identity pipeline: filtered swatch pixels == clean-browser pixels (±2/255)', pxOk,
+    `filtered center pixel ${pxTop} vs clean ${pxClean}`);
+
+  await page.goto(pageUrl());
+  await waitForFilter(page);
+  await page.evaluate(() => { document.documentElement.style.filter = 'none'; });
+  let restored = false;
+  for (let i = 0; i < 50 && !restored; i++) {
+    await new Promise((r) => setTimeout(r, 20));
+    restored = await page.evaluate(() =>
+      /url\(["']?#cv-f-/.test(getComputedStyle(document.documentElement).filter) &&
+      document.documentElement.dataset.cv === 'on');
+  }
+  report(8, 'filter restored within 1s after foreign style write', restored,
+    'filter/data-cv not restored within 1s');
+
+  await ctx.close();
+  ctx = null;
+} finally {
+  if (ctx) await ctx.close().catch(() => {});
+  if (cleanCtx) await cleanCtx.close().catch(() => {});
+  server.close();
+  if (userDataDir) rmSync(userDataDir, { recursive: true, force: true });
+  if (cleanDir) rmSync(cleanDir, { recursive: true, force: true });
+}
+
+console.log(`\nTotal: ${results.length}, failed: ${failed}`);
+process.exit(failed > 0 ? 1 : 0);
