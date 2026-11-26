@@ -1,0 +1,5 @@
+{
+  "name": "colorvision",
+  "private": true,
+  "devDependencies": { "playwright": "1.61.1" }
+}

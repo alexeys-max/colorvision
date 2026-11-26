@@ -25,6 +25,13 @@ Early development. The first working version is in progress — see the
 [Releases](https://github.com/alexeys-max/colorvision/releases) page and the Web Store
 listing when it appears.
 
+## What's new
+
+### v0.2.0 (2026-11-26) — skeleton
+
+Extension skeleton: manifest (MV3, 4 locales, commands), popup/panel scaffolding,
+extension icons, i18n helper, unit tests (`node tests/run.js`).
+
 ## Links
 
 - Project home: [aktivbruecke.de](https://aktivbruecke.de)

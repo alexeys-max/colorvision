@@ -1,5 +1,6 @@
 # Local tooling artifacts must never leak into the public repo
 .claude/
+node_modules/
 *.log
 .DS_Store
 Thumbs.db

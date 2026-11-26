@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+  Color Vision — in-page панель (каркас Э1).
+  Панель инъецируется в страницы через Shadow DOM; этот файл — полный HTML-документ
+  только для e2e-загрузки и ручной проверки. Для инъекции content script берёт
+  содержимое корневого div (id из DOM-id контракта, он же будущий shadow host).
+  В панели НЕТ цветовых образцов (§5.2 плана): панель находится под фильтром,
+  образец прошёл бы двойную коррекцию.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Color Vision — panel</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+  <!-- Корень shadow tree: cv-panel — хост, сюда же монтируется all: initial (см. panel.css) -->
+  <div class="panel" id="cv-panel" role="toolbar" aria-orientation="vertical">
+
+    <!-- Свернуть/развернуть панель (по умолчанию свёрнута — §5.1) -->
+    <button type="button" id="cv-panel-toggle" class="panel__toggle">
+      <span data-i18n="cv_panel_toggle_collapse"></span>
+    </button>
+
+    <!-- Развёрнутое содержимое -->
+    <div class="panel__body">
+      <label class="panel__row panel__switch" for="cv-panel-enabled">
+        <input type="checkbox" id="cv-panel-enabled" class="panel__checkbox">
+        <span class="panel__label" data-i18n="cv_panel_enabled_label"></span>
+      </label>
+
+      <label class="panel__row panel__select-wrap" for="cv-panel-kind">
+        <span class="panel__label" data-i18n="cv_panel_kind_label"></span>
+        <select id="cv-panel-kind" class="panel__select">
+          <option value="protan" data-i18n="cv_popup_kind_protan"></option>
+          <option value="deutan" selected data-i18n="cv_popup_kind_deutan"></option>
+          <option value="tritan" data-i18n="cv_popup_kind_tritan"></option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <script src="../i18n.js"></script>
+  <!-- panel.js создаёт frontend-js на Э4a; отсутствие файла сейчас — норма -->
+  <script src="../panel/panel.js"></script>
+</body>
+</html>

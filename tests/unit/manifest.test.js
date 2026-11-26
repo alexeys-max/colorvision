@@ -1,0 +1,43 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..', '..');
+
+test('manifest.json parses', () => {
+  JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+});
+
+test('manifest core fields', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  assert.strictEqual(m.manifest_version, 3);
+  assert.strictEqual(m.name, '__MSG_extName__');
+  assert.strictEqual(m.default_locale, 'en');
+  assert.strictEqual(m.version, fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim());
+});
+
+test('all manifest paths exist on disk', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  const paths = Object.values(m.icons);
+  paths.push(m.action.default_popup, m.background.service_worker, ...m.content_scripts[0].js);
+  for (const locale of ['en', 'ru', 'de', 'fr']) paths.push(path.join('_locales', locale, 'messages.json'));
+  for (const p of paths) {
+    assert.ok(fs.existsSync(path.join(root, p)), `missing file: ${p}`);
+  }
+});
+
+test('permissions minimal, no forbidden keys', () => {
+  const raw = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
+  const m = JSON.parse(raw);
+  assert.deepStrictEqual(m.permissions, ['storage']);
+  for (const bad of ['tabs', 'scripting', 'activeTab', 'webRequest', 'unlimitedStorage', 'offscreen', 'externally_connectable']) {
+    assert.ok(!raw.includes(`"${bad}"`), `forbidden key present: ${bad}`);
+  }
+});
+
+test('content scripts order and run_at', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  assert.deepStrictEqual(m.content_scripts[0].js, ['filters.js', 'content.js']);
+  assert.strictEqual(m.content_scripts[0].run_at, 'document_start');
+});
