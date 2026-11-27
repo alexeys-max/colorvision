@@ -347,6 +347,93 @@ try {
   report(11, 'siteOverrides hides panel, removing override restores it', hidden && shown,
     `hidden=${hidden} restored=${shown}`);
 
+  // v0.9.0 test 20 (critical): panelHidden hides the PANEL ONLY — the filter
+  // keeps running. One shared poll for both conditions (panel display:none AND
+  // computed filter still contains the SVG token), then the reverse after delete.
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.siteOverrides[location.protocol === 'https:' ? location.hostname : '127.0.0.1'] = { panelHidden: true };
+    await chrome.storage.local.set({ state });
+  });
+  let hiddenAlive = false;
+  let t20Detail = '';
+  const t20 = Date.now();
+  while (Date.now() - t20 < 2000) {
+    const r = await page.evaluate(() => {
+      const h = document.getElementById('cv-panel');
+      return {
+        hidden: Boolean(h) && h.style.display === 'none',
+        filter: /url\(["']?#cv-f-/.test(getComputedStyle(document.documentElement).filter)
+      };
+    });
+    if (r.hidden && r.filter) { hiddenAlive = true; t20Detail = `hidden=${r.hidden} filter=${r.filter}`; break; }
+    t20Detail = `hidden=${r.hidden} filter=${r.filter}`;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    const o = state.siteOverrides['127.0.0.1'];
+    if (o) delete o.panelHidden;
+    await chrome.storage.local.set({ state });
+  });
+  let shownAlive = false;
+  const t20b = Date.now();
+  while (Date.now() - t20b < 2000) {
+    const r = await page.evaluate(() => {
+      const h = document.getElementById('cv-panel');
+      return {
+        shown: Boolean(h) && h.style.display === '',
+        filter: /url\(["']?#cv-f-/.test(getComputedStyle(document.documentElement).filter)
+      };
+    });
+    if (r.shown && r.filter) { shownAlive = true; break; }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  report(20, 'panelHidden hides panel while filter stays alive', hiddenAlive && shownAlive,
+    `hidden+alive=${hiddenAlive} restored+alive=${shownAlive} last=${t20Detail}`);
+
+  // v0.9.0 test 21: return path through the real popup UI (mirrors test 12):
+  // seed panelHidden from the SW explicitly, open the options page, the hidden
+  // section must list the host, its Show panel button restores the panel.
+  let popupHideOk = false;
+  let popupHideDetail = 'popup page not found';
+  try {
+    await sw.evaluate(async () => {
+      const got = await chrome.storage.local.get('state');
+      const state = got.state;
+      state.siteOverrides['127.0.0.1'] = { panelHidden: true };
+      await chrome.storage.local.set({ state });
+    });
+    await page.waitForFunction(() => {
+      const h = document.getElementById('cv-panel');
+      return Boolean(h) && h.style.display === 'none';
+    }, null, { timeout: 2000 });
+    const popupPage = await ctx.newPage();
+    await popupPage.goto('chrome-extension://' + sw.url().split('/')[2] + '/popup/popup.html');
+    await popupPage.waitForSelector('#cv-hidden-list .popup__preset', { timeout: 3000 });
+    const hostShown = await popupPage.evaluate(() => document.getElementById('cv-hidden-list').textContent.includes('127.0.0.1'));
+    await popupPage.click('#cv-hidden-list .popup__preset');
+    let restored = false;
+    const t21 = Date.now();
+    while (Date.now() - t21 < 3000) {
+      restored = await page.evaluate(() => {
+        const h = document.getElementById('cv-panel');
+        return Boolean(h) && h.style.display === '';
+      });
+      if (restored) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const sectionGone = await popupPage.evaluate(() => document.getElementById('cv-hidden-sites').hidden);
+    popupHideOk = hostShown && restored && sectionGone;
+    popupHideDetail = `host listed=${hostShown} panel restored=${restored} section hidden again=${sectionGone}`;
+    await popupPage.close();
+  } catch (e) {
+    popupHideDetail = 'popup hidden-panels test failed: ' + e.message.split('\n')[0];
+  }
+  report(21, 'popup hidden-panels section restores the panel (real UI path)', popupHideOk, popupHideDetail);
+
   // E4a: real popup interaction — click a strength preset, read back state.
   // Covers the actual popup UI path (test 9 writes state from the SW, bypassing popup).
   let presetOk = false;

@@ -33,6 +33,17 @@ truth); a pull request adding a locale is the easiest contribution.
 
 ## What's new
 
+### v0.9.0 (2026-11-28) — hide the panel without losing your correction
+
+The panel now has a small cross button (visible even while collapsed): it hides
+the panel on the current site only — the color correction itself keeps running.
+The way back: a new keyboard shortcut (Ctrl+Shift+P, Command+Shift+P on Mac) or
+the "Panel is hidden on these sites" section in the settings. The old
+"Disable on this site" button still turns everything off and now merges with
+the new flag instead of overwriting it. The type dropdown is a fixed-height box
+for even text centering, and the panel's dark theme actually works for the first
+time (its dark colors were declared before the base light ones and never applied).
+
 ### v0.8.2 (2026-11-27) — usability fixes from first-user feedback
 
 Panel toggle button now labels the action it performs (expanded panel shows
