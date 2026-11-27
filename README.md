@@ -39,7 +39,8 @@ Toggle correction from the keyboard (Ctrl+Shift+U, Cmd+Shift+U on macOS) with th
 shortcut hinted in the popup and onboarding. Service worker hardened (session access
 level errors can no longer surface as unhandled rejections). E2E suite extended to 18
 checks: a kind switch at working parameters now proves the filter matrix actually
-changes, and panel styling is verified through its closed shadow DOM.
+changes, and the panel is verified to render with its CSSOM styling active
+(outside the closed shadow DOM, which tests cannot inspect).
 
 ### v0.6.0 (2026-11-27) — onboarding
 

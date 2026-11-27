@@ -53,10 +53,10 @@ test('i18n contract: data-i18n keys exist in en and locales key sets match', () 
   for (const l of ['ru', 'de', 'fr']) {
     assert.deepStrictEqual([...keys[l]].sort(), [...keys.en].sort(), `locale ${l} key set differs from en`);
   }
-  for (const f of ['popup/popup.js', 'panel/panel.js', 'i18n.js']) {
-    for (const m of read(f).matchAll(/getMessage\("([A-Za-z0-9_]+)"/g)) {
-      if (f.endsWith('.js') && /panel\.js$/.test(f) && m[1].endsWith('_')) continue;
-      assert.ok(keys.en.has(m[1]), `getMessage key ${m[1]} in ${f} missing in en`);
+  for (const f of ['popup/popup.js', 'panel/panel.js', 'onboarding.js', 'i18n.js']) {
+    for (const m of read(f).matchAll(/getMessage\((["'`])([A-Za-z0-9_]+)\1/g)) {
+      if (f.endsWith('.js') && /panel\.js$/.test(f) && m[2].endsWith('_')) continue;
+      assert.ok(keys.en.has(m[2]), `getMessage key ${m[2]} in ${f} missing in en`);
     }
   }
 });

@@ -384,13 +384,21 @@ try {
     await chrome.storage.local.set({ state });
   });
   let tokenBefore = null;
+  let matrixBefore = null;
+  const readMatrix = () => page.evaluate(() => {
+    const svg = document.querySelector('[id^="cv-svg-"]');
+    const m = getComputedStyle(document.documentElement).filter.match(/url\(["']?#cv-f-([^"')]+)/);
+    return {
+      token: m ? m[1] : null,
+      matrix: svg ? [...svg.querySelectorAll('feColorMatrix')].map((n) => n.getAttribute('values')).join('|') : null
+    };
+  });
   const t17a = Date.now();
   while (Date.now() - t17a < 3000 && !tokenBefore) {
-    tokenBefore = await page.evaluate(() => {
-      const m = getComputedStyle(document.documentElement).filter.match(/url\(["']?#cv-f-([^"')]+)/);
-      return m ? m[1] : null;
-    });
-    if (!tokenBefore) await new Promise((r) => setTimeout(r, 100));
+    const r = await readMatrix();
+    tokenBefore = r.token;
+    matrixBefore = r.matrix;
+    if (!tokenBefore) await new Promise((r2) => setTimeout(r2, 100));
   }
   await sw.evaluate(async () => {
     const got = await chrome.storage.local.get('state');
@@ -399,18 +407,19 @@ try {
     await chrome.storage.local.set({ state });
   });
   let tokenAfter = null;
+  let matrixAfter = null;
   const t17b = Date.now();
   while (Date.now() - t17b < 2000) {
-    tokenAfter = await page.evaluate(() => {
-      const m = getComputedStyle(document.documentElement).filter.match(/url\(["']?#cv-f-([^"')]+)/);
-      return m ? m[1] : null;
-    });
+    const r = await readMatrix();
+    tokenAfter = r.token;
+    matrixAfter = r.matrix;
     if (tokenAfter && tokenAfter !== tokenBefore) break;
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r2) => setTimeout(r2, 100));
   }
   report(17, 'kind switch at severity 1.0 re-issues filter token (real matrix change)',
-    Boolean(v17Filter) && Boolean(tokenBefore) && Boolean(tokenAfter) && tokenAfter !== tokenBefore,
-    `before token=${tokenBefore} after=${tokenAfter} filter=${v17Filter === null ? 'none' : 'ok'}`);
+    Boolean(v17Filter) && Boolean(tokenBefore) && Boolean(tokenAfter) && tokenAfter !== tokenBefore &&
+    Boolean(matrixBefore) && Boolean(matrixAfter) && matrixBefore !== matrixAfter,
+    `before token=${tokenBefore} after=${tokenAfter} matrixBefore=${matrixBefore} matrixAfter=${matrixAfter}`);
 
   // V5: panel styles are actually active in the shadow root. The shadow is closed
   // (content.js host is created by panel.js with mode:"closed"), so JS cannot read
@@ -426,7 +435,7 @@ try {
   const styledOk = panelStyled.present &&
     panelStyled.w > 0 && panelStyled.h > 0 &&
     panelStyled.pos === 'fixed' && Number(panelStyled.z) > 0;
-  report(18, 'panel styles active (CSSStyleSheet adopted)', styledOk,
+  report(18, 'panel host rendered and fixed-positioned (shadow DOM closed, styles via CSSOM)', styledOk,
     `panel host: ${JSON.stringify(panelStyled)}`);
 
   // E4b: onboarding — the install tab must be the extension onboarding page (1),

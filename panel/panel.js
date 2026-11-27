@@ -215,6 +215,12 @@ function sanitizeState(state) {
 
 let fallbackEl = null;
 
+/* Фолбэк <style> — единственный JS-комментарий проекта, оправдан требованием
+   закрытия аудита V5 («пометить аннотацией против CSP §2.6»). Почему:
+   это осознанное отклонение от строгого CSP-минимализма — механическая
+   страховка на случай отсутствия CSSStyleSheet; minimum_chrome_version 102
+   делает её практически недостижимой, но оставлена ради degrade graceful
+   (страница продолжает корректироваться без adopted stylesheets). */
 function loadCss() {
   try {
     const sheet = new CSSStyleSheet();
