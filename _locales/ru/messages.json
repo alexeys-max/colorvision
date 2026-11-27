@@ -30,5 +30,6 @@
   "cv_onb_hotkey_hint": { "message": "Включить или выключить коррекцию можно также сочетанием клавиш Ctrl+Shift+U" },
   "cv_popup_disabled_heading": { "message": "Коррекция отключена на этих сайтах" },
   "cv_popup_reenable": { "message": "Включить" },
-  "cv_onb_settings_hint": { "message": "Настройки: кликните правой кнопкой мыши по значку расширения и выберите «Параметры»." }
+  "cv_onb_settings_hint": { "message": "Настройки: кликните правой кнопкой мыши по значку расширения и выберите «Параметры»." },
+  "cv_panel_hide_panel": { "message": "Скрыть панель" }
 }

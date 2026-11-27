@@ -17,17 +17,26 @@
 
   <!-- Корень shadow tree: cv-panel — хост. По умолчанию панель свёрнута (§5.1):
        класс-модификатор panel--collapsed тоглится panel.js, в свёрнутом виде
-       виден только toggle. Позицию top/left panel.js задаёт инлайном из
+       видны только toggle и крестик скрытия. Позицию top/left panel.js задаёт инлайном из
        state.panelPosition (единственный разрешённый инлайн-стиль). -->
   <div class="panel panel--collapsed" id="cv-panel" role="toolbar" aria-orientation="vertical">
 
     <!-- Свернуть/развернуть панель. Toggle — ещё и рукоять drag: JS отличает
          drag от клика по порогу перемещения указателя. В разметке collapse-ключ;
          expand-вариант JS подставляет программно (chrome.i18n.getMessage). -->
-    <button type="button" id="cv-panel-toggle" class="panel__toggle"
-            aria-expanded="false" aria-controls="cv-panel-body">
-      <span data-i18n="cv_panel_toggle_collapse"></span>
-    </button>
+    <!-- Head-строка (v0.9.0): toggle + крестик «скрыть панель». Крестик —
+         сиблинг toggle вне body: панель стартует свёрнутой, кнопка в body
+         повторила бы жалобу «в свёрнутом виде не убрать». Глиф × в разметке
+         не нужен: panel.js ставит его программно (textContent), data-i18n
+         заполняет aria-label/title. -->
+    <div class="panel__head">
+      <button type="button" id="cv-panel-toggle" class="panel__toggle"
+              aria-expanded="false" aria-controls="cv-panel-body">
+        <span data-i18n="cv_panel_toggle_collapse"></span>
+      </button>
+      <button type="button" id="cv-panel-hide" class="panel__cross"
+              data-i18n-aria-label="cv_panel_hide_panel"></button>
+    </div>
 
     <!-- Развёрнутое содержимое; скрывается модификатором .panel--collapsed -->
     <div class="panel__body" id="cv-panel-body">

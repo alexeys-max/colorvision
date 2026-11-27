@@ -30,5 +30,6 @@
   "cv_onb_hotkey_hint": { "message": "Korrektur lässt sich auch mit Strg+Umschalt+U ein- oder ausschalten" },
   "cv_popup_disabled_heading": { "message": "Korrektur ist auf diesen Seiten aus" },
   "cv_popup_reenable": { "message": "Aktivieren" },
-  "cv_onb_settings_hint": { "message": "Einstellungen: Rechtsklick auf das Symbol und „Optionen“ wählen." }
+  "cv_onb_settings_hint": { "message": "Einstellungen: Rechtsklick auf das Symbol und „Optionen“ wählen." },
+  "cv_panel_hide_panel": { "message": "Bedienfeld ausblenden" }
 }

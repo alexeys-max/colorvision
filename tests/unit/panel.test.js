@@ -32,3 +32,22 @@ test('panel disable button uses cv_panel_disable_site key (renamed from cv_popup
   assert.ok(src.includes('cv_panel_disable_site'), 'disable-site key missing in panel.js');
   assert.ok(!src.includes('cv_popup_hide_site'), 'old hide-site key still referenced in panel.js');
 });
+
+test('panel.js has hide-panel cross wired to cv_panel_hide_panel key', () => {
+  assert.ok(src.includes('cv_panel_hide_panel'), 'hide-panel key missing in panel.js');
+});
+
+test('panel.js applyVisibility treats panelHidden as hide-only (correction stays on)', () => {
+  // v0.9.0: panelHidden hides the panel without touching the filter formula;
+  // enabled:false keeps the old hide-everything behavior (e2e test 11 unchanged).
+  const fn = /function applyVisibility\(state\) \{[\s\S]*?\n\}/.exec(src);
+  assert.ok(fn, 'applyVisibility function not found');
+  assert.ok(/override\.panelHidden/.test(fn[0]), 'panelHidden check missing in applyVisibility');
+  assert.ok(/override\.enabled === false/.test(fn[0]), 'enabled:false check missing in applyVisibility');
+});
+
+test('panel.js merges siteOverrides instead of overwriting the object (both buttons)', () => {
+  // v0.9.0: a literal `siteOverrides[host] = {...}` would erase the sibling flag.
+  assert.ok(!src.includes('siteOverrides[location.hostname] = {'),
+    'literal overwrite found; both buttons must merge into the existing object');
+});

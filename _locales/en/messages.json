@@ -30,5 +30,6 @@
   "cv_onb_hotkey_hint": { "message": "You can also turn correction on or off with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" },
   "cv_popup_disabled_heading": { "message": "Correction is off on these sites", "description": "Popup: heading of the disabled-sites list" },
   "cv_popup_reenable": { "message": "Enable", "description": "Popup: per-site button to re-enable correction" },
-  "cv_onb_settings_hint": { "message": "Settings: right-click the toolbar icon and choose Options.", "description": "Onboarding: hint where to find settings" }
+  "cv_onb_settings_hint": { "message": "Settings: right-click the toolbar icon and choose Options.", "description": "Onboarding: hint where to find settings" },
+  "cv_panel_hide_panel": { "message": "Hide panel", "description": "Panel: aria-label and title of the hide-panel cross button" }
 }

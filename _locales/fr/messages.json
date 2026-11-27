@@ -30,5 +30,6 @@
   "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi activer ou désactiver la correction avec Ctrl+Maj+U" },
   "cv_popup_disabled_heading": { "message": "Correction désactivée sur ces sites" },
   "cv_popup_reenable": { "message": "Activer" },
-  "cv_onb_settings_hint": { "message": "Paramètres : clic droit sur l’icône puis « Options »." }
+  "cv_onb_settings_hint": { "message": "Paramètres : clic droit sur l’icône puis « Options »." },
+  "cv_panel_hide_panel": { "message": "Masquer le panneau" }
 }

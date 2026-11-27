@@ -14,19 +14,6 @@ const PANEL_CSS = `/*
    по дереву shadow, поэтому определив их на .panel, мы делаем их видимыми
    всем потомкам — это и есть точка определения дизайн-системы панели. */
 
-@media (prefers-color-scheme: dark) {
-  /* Переопределения тоже на .panel — по той же причине */
-  .panel {
-    --cv-color-bg: #1d3557;
-    --cv-color-surface: #252a3d;
-    --cv-color-text: #f4f5fb;
-    --cv-color-text-muted: #cdd8fb;
-    --cv-color-accent: #9db8f0;
-    --cv-color-accent-text: #1d3557;
-    --cv-color-border: #4a5a7d;
-  }
-}
-
 .panel {
   /* Токены — копия popup.css (SSOT разнесён по двум поверхностям умышленно:
      popup и панель грузятся в разных контекстах, общего бандла нет).
@@ -62,12 +49,15 @@ const PANEL_CSS = `/*
      панель и инъецируется); дальше все свойства заданы явно. */
   all: initial;
 
-  /* all: initial сбрасывает и наши объявления выше — повторяем значимые */
+  /* all: initial сбрасывает и наши объявления выше — повторяем значимые.
+     color-scheme — строго ПОСЛЕ all:initial (оно его сбрасывает): нативные
+     контролы (select/checkbox) рендерятся в нужной цветовой схеме. */
   position: fixed;
   top: 16px;
   left: 16px;
   z-index: 2147483647;
   user-select: none;
+  color-scheme: light;
   display: flex;
   flex-direction: column;
   gap: var(--cv-space-2);
@@ -81,19 +71,20 @@ const PANEL_CSS = `/*
   font: var(--cv-font-size)/1.4 var(--cv-font);
 }
 
-/* Свёрнутое состояние: виден только toggle. Модификатор тоглится panel.js. */
+/* Свёрнутое состояние: видны только toggle и крестик скрытия (head-строка).
+   Модификатор тоглится panel.js. */
 .panel--collapsed .panel__body {
   display: none;
 }
 
-/* Свернуть/развернуть — единственная видимая кнопка в свёрнутом состоянии.
-   Toggle также рукоять drag: курсор grab/grabbing — только визуальная часть;
+/* Toggle — рукоять drag: курсор grab/grabbing — только визуальная часть;
    JS различает drag и клик по порогу перемещения указателя. touch-action: none
    запрещает странице скроллить жест по кнопке — Pointer Events drag работает. */
 .panel__toggle {
   box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: var(--cv-target);
-  padding: 0 var(--cv-space-3);
   border: 1px solid var(--cv-color-border);
   border-radius: var(--cv-radius);
   background: var(--cv-color-surface);
@@ -111,6 +102,38 @@ const PANEL_CSS = `/*
 }
 
 .panel__toggle:hover {
+  border-color: var(--cv-color-accent);
+}
+
+/* Head-строка (v0.9.0): toggle + крестик «скрыть панель» рядом. Крестик —
+   сиблинг toggle НЕ в body: панель стартует свёрнутой (body скрыт), кнопка
+   в body повторила бы жалобу «в свёрнутом виде не убрать». Крестик
+   44x44 (--cv-target) — цель клика HIG; drag-рукоять остаётся только на
+   toggle (план: pointer capture живёт на toggle, клик по крестику в
+   collapse-путь физически не попадает). */
+.panel__head {
+  display: flex;
+  gap: var(--cv-space-2);
+}
+
+.panel__cross {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: var(--cv-target);
+  min-width: var(--cv-target);
+  height: var(--cv-target);
+  padding: 0;
+  border: 1px solid var(--cv-color-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-color-surface);
+  color: var(--cv-color-text);
+  font: inherit;
+  font-size: 18px;      /* глиф × читаемее системного размера кнопки */
+  line-height: 1;
+  cursor: pointer;
+}
+
+.panel__cross:hover {
   border-color: var(--cv-color-accent);
 }
 
@@ -170,7 +193,7 @@ const PANEL_CSS = `/*
 .panel__select {
   box-sizing: border-box;
   flex: 1 1 100%;      /* select на всю ширину строки: длинные option-имена не ломают раскладку */
-  min-height: var(--cv-target);
+  height: var(--cv-target);   /* фиксированный бокс: предсказуемое центрирование текста на всех ОС */
   padding: 0 var(--cv-space-2);
   border: 1px solid var(--cv-color-border);
   border-radius: var(--cv-radius);
@@ -181,6 +204,7 @@ const PANEL_CSS = `/*
 
 .panel__select:focus-visible,
 .panel__toggle:focus-visible,
+.panel__cross:focus-visible,
 .panel__hide:focus-visible,
 .panel__checkbox:focus-visible {
   outline: 2px solid var(--cv-color-accent);
@@ -192,6 +216,22 @@ const PANEL_CSS = `/*
   .panel * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Тёмная тема: блок в КОНЦЕ файла (конвенция popup.css) — при равной
+   специфичности побеждает позднее объявление; в начале файла его глотал
+   базовый .panel ниже, и dark-режим панели не работал (v0.9.0). */
+@media (prefers-color-scheme: dark) {
+  .panel {
+    color-scheme: dark;
+    --cv-color-bg: #1d3557;
+    --cv-color-surface: #252a3d;
+    --cv-color-text: #f4f5fb;
+    --cv-color-text-muted: #cdd8fb;
+    --cv-color-accent: #9db8f0;
+    --cv-color-accent-text: #1d3557;
+    --cv-color-border: #4a5a7d;
   }
 }
 `;
@@ -282,6 +322,19 @@ toggle.type = "button";
 toggle.id = "cv-panel-toggle";
 toggle.setAttribute("aria-expanded", "false");
 toggle.setAttribute("aria-controls", "cv-panel-body");
+
+/* Крестик «скрыть панель» (v0.9.0): прячет панель на этом домене, коррекция
+   продолжает работать. Глиф программно (гвард хардкод-строк в HTML не задет);
+   aria-label/title — из i18n. В head-строке рядом с toggle: панель стартует
+   свёрнутой, кнопка в body была бы недоступна. */
+const cross = el("button", "panel__cross");
+cross.type = "button";
+cross.id = "cv-panel-hide";
+cross.textContent = "\u00d7";
+cross.setAttribute("aria-label", chrome.i18n.getMessage("cv_panel_hide_panel"));
+cross.setAttribute("title", chrome.i18n.getMessage("cv_panel_hide_panel"));
+const head = el("div", "panel__head");
+head.append(toggle, cross);
 /* Подпись toggle = ДЕЙСТВИЕ при клике: панель стартует свёрнутой, поэтому
    начальный текст — expand-ключ (клик развернёт). Инверсия тернарника ниже —
    та же конвенция (фидбек оператора v0.8.2: подписи были перепутаны). */
@@ -315,7 +368,7 @@ hide.type = "button";
 hide.id = "cv-hide-site";
 
 body.append(switchLabel, kindLabel, hide);
-box.append(toggle, body);
+box.append(head, body);
 box.style.position = "static";
 shadow.append(box);
 
@@ -330,7 +383,8 @@ function applyPosition(pos) {
 
 function applyVisibility(state) {
   const override = state.siteOverrides[location.hostname];
-  const on = state.enabled && !(override && override.enabled === false);
+  // panelHidden прячет только панель; enabled:false — старое поведение, прячет всё.
+  const on = state.enabled && !(override && (override.enabled === false || override.panelHidden));
   host.style.display = on ? "" : "none";
 }
 
@@ -386,7 +440,20 @@ kind.addEventListener("change", (e) => {
 });
 
 hide.addEventListener("click", () => {
-  updateState((s) => { s.siteOverrides[location.hostname] = { enabled: false }; });
+  updateState((s) => {
+    // Мердж, не литерал: литерал стёр бы panelHidden соседнего флага (v0.9.0).
+    const o = s.siteOverrides[location.hostname] || {};
+    o.enabled = false;
+    s.siteOverrides[location.hostname] = o;
+  });
+});
+
+cross.addEventListener("click", () => {
+  updateState((s) => {
+    const o = s.siteOverrides[location.hostname] || {};
+    o.panelHidden = true;
+    s.siteOverrides[location.hostname] = o;
+  });
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
