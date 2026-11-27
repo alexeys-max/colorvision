@@ -30,25 +30,38 @@ const svg = `
   <circle cx="64" cy="64" r="17" fill="${ACCENT}"/>
 </svg>`;
 
+// Off-state mark: same geometry, muted gray palette — reads as "disabled"
+// next to the colored toolbar icon (ring light gray, iris mid gray).
+const ACCENT_GRAY = '#9e9e9e';
+const BG_GRAY = '#eeeeee';
+const svgGray = `
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="60" fill="${BG_GRAY}"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="${ACCENT_GRAY}" stroke-width="18"/>
+  <circle cx="64" cy="64" r="17" fill="${ACCENT_GRAY}"/>
+</svg>`;
+
 mkdirSync(iconsDir, { recursive: true });
 
 const browser = await playwright.chromium.launch({ headless: true });
 const page = await browser.newPage();
-await page.setContent(`<div id="t" style="display:inline-block;line-height:0;">${svg}</div>`);
-const el = page.locator('#t svg');
 
 const sizes = [16, 32, 48, 128];
 const files = [];
-for (const size of sizes) {
-  const file = path.join(iconsDir, `icon${size}.png`);
-  await el.evaluate((e, s) => {
-    e.setAttribute('width', String(s));
-    e.setAttribute('height', String(s));
-    e.style.width = s + 'px';
-    e.style.height = s + 'px';
-  }, size);
-  await el.screenshot({ path: file });
-  files.push([file, size]);
+for (const [markup, suffix] of [[svg, ''], [svgGray, '-gray']]) {
+  await page.setContent(`<div id="t" style="display:inline-block;line-height:0;">${markup}</div>`);
+  const el = page.locator('#t svg');
+  for (const size of sizes) {
+    const file = path.join(iconsDir, `icon${size}${suffix}.png`);
+    await el.evaluate((e, s) => {
+      e.setAttribute('width', String(s));
+      e.setAttribute('height', String(s));
+      e.style.width = s + 'px';
+      e.style.height = s + 'px';
+    }, size);
+    await el.screenshot({ path: file });
+    files.push([file, size]);
+  }
 }
 await browser.close();
 

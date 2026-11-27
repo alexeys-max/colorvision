@@ -27,6 +27,14 @@ test('background.js setAccessLevel rejections are caught', () => {
   assert.ok(catches >= calls, 'each setAccessLevel must have .catch(');
 });
 
+test('background.js wires toolbar click and icon sync', () => {
+  assert.ok(src.includes('chrome.action.onClicked.addListener'), 'action.onClicked listener missing');
+  assert.ok(src.includes('chrome.action.setIcon'), 'setIcon missing');
+  assert.ok(src.includes('toggleCorrection'), 'shared toggle function missing');
+  assert.ok(src.includes('applyIcon'), 'applyIcon missing');
+  assert.ok(src.includes('-gray.png'), 'gray icon path map missing');
+});
+
 test('background.js has no network or messaging APIs', () => {
   for (const bad of ['fetch(', 'XMLHttpRequest', 'sendMessage']) {
     assert.ok(!src.includes(bad), 'forbidden API in background.js: ' + bad);

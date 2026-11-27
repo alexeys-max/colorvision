@@ -33,6 +33,13 @@ truth); a pull request adding a locale is the easiest contribution.
 
 ## What's new
 
+### v0.8.0 (2026-11-27) — toolbar click toggles
+
+Clicking the toolbar icon turns correction on or off; the icon turns gray while it is
+off (the global state — per-site overrides do not affect the icon color). Settings
+moved to the right-click context menu ("Options"); the keyboard shortcut and the
+in-page panel work as before.
+
 ### v0.7.0 (2026-11-27) — hotkey + polish
 
 Toggle correction from the keyboard (Ctrl+Shift+U, Cmd+Shift+U on macOS) with the

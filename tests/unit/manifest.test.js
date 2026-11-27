@@ -20,10 +20,25 @@ test('manifest core fields', () => {
 test('all manifest paths exist on disk', () => {
   const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const paths = Object.values(m.icons);
-  paths.push(m.action.default_popup, m.background.service_worker, ...m.content_scripts[0].js, 'onboarding.html');
+  paths.push(m.options_ui.page, m.background.service_worker, ...m.content_scripts[0].js, 'onboarding.html');
   for (const locale of ['en', 'ru', 'de', 'fr']) paths.push(path.join('_locales', locale, 'messages.json'));
   for (const p of paths) {
     assert.ok(fs.existsSync(path.join(root, p)), `missing file: ${p}`);
+  }
+});
+
+test('toolbar click toggles: no default_popup, options_ui present, gray icons on disk', () => {
+  const raw = fs.readFileSync(path.join(root, 'manifest.json'), 'utf8');
+  const m = JSON.parse(raw);
+  assert.ok(!('default_popup' in m.action), 'action.default_popup must be absent');
+  assert.strictEqual(m.options_ui.page, 'popup/popup.html');
+  assert.strictEqual(m.options_ui.open_in_tab, false);
+  for (const size of [16, 32, 48, 128]) {
+    const p = path.join(root, 'icons', `icon${size}-gray.png`);
+    assert.ok(fs.existsSync(p), `missing gray icon: ${p}`);
+    const buf = fs.readFileSync(p);
+    assert.ok(buf.length > 100, `gray icon too small: ${p}`);
+    assert.deepStrictEqual([...buf.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `not a PNG: ${p}`);
   }
 });
 

@@ -10,6 +10,9 @@ chrome.runtime.onStartup.addListener(() => {
 
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') chrome.tabs.create({ url: 'onboarding.html' });
+  chrome.storage.local.get('state', (got) => {
+    applyIcon(Boolean(sanitizeState(got ? got.state : null).enabled));
+  });
 });
 
 const KINDS = ['protan', 'deutan', 'tritan'];
@@ -30,9 +33,35 @@ function sanitizeState(state) {
 
 chrome.commands.onCommand.addListener((command) => {
   if (command !== 'toggle-color-correction') return;
+  toggleCorrection();
+});
+
+chrome.action.onClicked.addListener(toggleCorrection);
+
+function toggleCorrection() {
   chrome.storage.local.get('state', (got) => {
     const state = sanitizeState(got ? got.state : null);
     state.enabled = !state.enabled;
     chrome.storage.local.set({ state });
   });
+}
+
+const ICON_COLOR = { 16: 'icons/icon16.png', 32: 'icons/icon32.png', 48: 'icons/icon48.png', 128: 'icons/icon128.png' };
+const ICON_GRAY = { 16: 'icons/icon16-gray.png', 32: 'icons/icon32-gray.png', 48: 'icons/icon48-gray.png', 128: 'icons/icon128-gray.png' };
+
+function applyIcon(enabled) {
+  try {
+    chrome.action.setIcon({ path: enabled ? ICON_COLOR : ICON_GRAY }).catch(() => {});
+  } catch (e) {}
+}
+
+chrome.runtime.onStartup.addListener(() => {
+  chrome.storage.local.get('state', (got) => {
+    applyIcon(Boolean(sanitizeState(got ? got.state : null).enabled));
+  });
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.state) return;
+  applyIcon(Boolean(sanitizeState(changes.state.newValue).enabled));
 });
