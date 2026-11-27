@@ -40,3 +40,18 @@ test('background.js has no network or messaging APIs', () => {
     assert.ok(!src.includes(bad), 'forbidden API in background.js: ' + bad);
   }
 });
+
+test('background.js handles toggle-panel via tabs.query, no messaging', () => {
+  assert.ok(src.includes("'toggle-panel'"), 'command name missing');
+  assert.ok(src.includes('togglePanel'), 'togglePanel function missing');
+  assert.ok(src.includes('chrome.tabs.query'), 'tabs.query missing');
+  assert.ok(/panelHidden/.test(src), 'panelHidden merge missing');
+  // no messaging: the v0.9 guard stays intact
+  assert.ok(!src.includes('sendMessage'), 'sendMessage crept in');
+});
+
+test('background.js togglePanel ignores non-web URLs', () => {
+  const fn = /function togglePanel\(\) \{[\s\S]*?\n\}/.exec(src);
+  assert.ok(fn, 'togglePanel not found');
+  assert.ok(/\^https\?:/i.test(fn[0]), 'http(s) URL guard missing in togglePanel');
+});

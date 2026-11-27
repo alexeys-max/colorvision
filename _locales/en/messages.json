@@ -31,5 +31,8 @@
   "cv_popup_disabled_heading": { "message": "Correction is off on these sites", "description": "Popup: heading of the disabled-sites list" },
   "cv_popup_reenable": { "message": "Enable", "description": "Popup: per-site button to re-enable correction" },
   "cv_onb_settings_hint": { "message": "Settings: right-click the toolbar icon and choose Options.", "description": "Onboarding: hint where to find settings" },
-  "cv_panel_hide_panel": { "message": "Hide panel", "description": "Panel: aria-label and title of the hide-panel cross button" }
+  "cv_panel_hide_panel": { "message": "Hide panel", "description": "Panel: aria-label and title of the hide-panel cross button" },
+  "cv_popup_hidden_heading": { "message": "Panel is hidden on these sites", "description": "Popup: heading of the hidden-panels list" },
+  "cv_popup_show_panel": { "message": "Show panel", "description": "Popup: per-site button to show the hidden panel" },
+  "cmdTogglePanel": { "message": "Show or hide the panel", "description": "Keyboard command to show or hide the panel" }
 }

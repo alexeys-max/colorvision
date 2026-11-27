@@ -31,5 +31,8 @@
   "cv_popup_disabled_heading": { "message": "Correction désactivée sur ces sites" },
   "cv_popup_reenable": { "message": "Activer" },
   "cv_onb_settings_hint": { "message": "Paramètres : clic droit sur l’icône puis « Options »." },
-  "cv_panel_hide_panel": { "message": "Masquer le panneau" }
+  "cv_panel_hide_panel": { "message": "Masquer le panneau" },
+  "cv_popup_hidden_heading": { "message": "Le panneau est masqué sur ces sites" },
+  "cv_popup_show_panel": { "message": "Afficher le panneau" },
+  "cmdTogglePanel": { "message": "Afficher ou masquer le panneau" }
 }

@@ -41,6 +41,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const state = sanitizeState(changes.state.newValue);
   reflect(state);
   renderDisabledSites(state);
+  renderHiddenPanels(state);
 });
 
 enabledInput.addEventListener('change', (e) => {
@@ -119,7 +120,49 @@ disabledList.addEventListener('click', (e) => {
   updateState((s) => { delete s.siteOverrides[host]; });
 });
 
+/* Скрытые панели (v0.9.0): панель скрыта крестиком, КОРРЕКЦИЯ РАБОТАЕТ.
+   Фильтр [h].panelHidden === true — строго типизированный: undefined (старые
+   override) и enabled:false-override в секцию не попадают. Кнопка «Показать
+   панель» удаляет только panelHidden-флаг: enabled:false соседнего override
+   сохраняется. Пустой override-объект удаляется целиком (гигиена storage). */
+const hiddenSection = document.getElementById('cv-hidden-sites');
+const hiddenList = document.getElementById('cv-hidden-list');
+
+function renderHiddenPanels(state) {
+  const hosts = Object.keys(state.siteOverrides)
+    .filter((h) => state.siteOverrides[h] && state.siteOverrides[h].panelHidden === true)
+    .sort();
+  hiddenSection.hidden = hosts.length === 0;
+  hiddenList.textContent = '';
+  for (const host of hosts) {
+    const li = document.createElement('li');
+    li.className = 'popup__disabled-row';
+    const name = document.createElement('span');
+    name.className = 'popup__disabled-host';
+    name.textContent = host;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'popup__preset';
+    btn.dataset.host = host;
+    btn.textContent = chrome.i18n.getMessage('cv_popup_show_panel');
+    li.append(name, btn);
+    hiddenList.append(li);
+  }
+}
+
+hiddenList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.popup__preset');
+  if (!btn) return;
+  const host = btn.dataset.host;
+  updateState((s) => {
+    const o = s.siteOverrides[host] || {};
+    delete o.panelHidden;
+    if (Object.keys(o).length) s.siteOverrides[host] = o; else delete s.siteOverrides[host];
+  });
+});
+
 chrome.storage.local.get('state', (got) => {
   const state = sanitizeState(got ? got.state : null);
   renderDisabledSites(state);
+  renderHiddenPanels(state);
 });

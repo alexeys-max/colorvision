@@ -32,9 +32,28 @@ function sanitizeState(state) {
 }
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command !== 'toggle-color-correction') return;
-  toggleCorrection();
+  if (command === 'toggle-color-correction') toggleCorrection();
+  if (command === 'toggle-panel') togglePanel();
 });
+
+/* v0.9.0: toggle-panel без messaging API (запрет юнит-гварда не ослабляли):
+   chrome.tabs.query({active, currentWindow}) работает без permission tabs,
+   а tab.url приходит полным из-за host_permissions <all_urls>.
+   Панель оживает через существующий storage.onChanged панели. */
+function togglePanel() {
+  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    const url = tabs[0] && tabs[0].url;
+    if (!url || !/^https?:/i.test(url)) return;  // chrome:// — тихо
+    const host = new URL(url).hostname;
+    chrome.storage.local.get('state', (got) => {
+      const state = sanitizeState(got ? got.state : null);
+      const o = state.siteOverrides[host] || {};
+      if (o.panelHidden) delete o.panelHidden; else o.panelHidden = true;
+      if (Object.keys(o).length) state.siteOverrides[host] = o; else delete state.siteOverrides[host];
+      chrome.storage.local.set({ state });
+    });
+  });
+}
 
 chrome.action.onClicked.addListener(toggleCorrection);
 

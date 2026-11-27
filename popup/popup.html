@@ -78,6 +78,15 @@
     <ul class="popup__disabled-list" id="cv-disabled-list"></ul>
   </section>
 
+  <!-- Скрытые панели (siteOverrides.panelHidden, v0.9.0): путь возврата для
+       крестика на панели. Коррекция на этих сайтах РАБОТАЕТ — отличается от
+       disabled-секции семантикой, не видом. Секция скрыта, пока список
+       пуст; классы .popup__disabled* переиспользуются (popup.css не расширялся). -->
+  <section class="popup__disabled" id="cv-hidden-sites" hidden>
+    <h2 class="popup__subhead" data-i18n="cv_popup_hidden_heading"></h2>
+    <ul class="popup__disabled-list" id="cv-hidden-list"></ul>
+  </section>
+
   <script src="../i18n.js"></script>
   <!-- popup.js создаёт frontend-js на Э4a; отсутствие файла сейчас — норма -->
   <script src="popup.js"></script>

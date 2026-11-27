@@ -31,5 +31,8 @@
   "cv_popup_disabled_heading": { "message": "Korrektur ist auf diesen Seiten aus" },
   "cv_popup_reenable": { "message": "Aktivieren" },
   "cv_onb_settings_hint": { "message": "Einstellungen: Rechtsklick auf das Symbol und „Optionen“ wählen." },
-  "cv_panel_hide_panel": { "message": "Bedienfeld ausblenden" }
+  "cv_panel_hide_panel": { "message": "Bedienfeld ausblenden" },
+  "cv_popup_hidden_heading": { "message": "Bedienfeld ist auf diesen Seiten ausgeblendet" },
+  "cv_popup_show_panel": { "message": "Bedienfeld einblenden" },
+  "cmdTogglePanel": { "message": "Bedienfeld ein- oder ausblenden" }
 }

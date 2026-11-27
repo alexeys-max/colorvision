@@ -57,6 +57,13 @@
       },
       "description": "__MSG_cmdToggle__",
       "global": false
+    },
+    "toggle-panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+P",
+        "mac": "Command+Shift+P"
+      },
+      "description": "__MSG_cmdTogglePanel__"
     }
   }
 }

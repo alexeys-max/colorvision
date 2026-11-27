@@ -56,3 +56,12 @@ test('content scripts order and run_at', () => {
   assert.deepStrictEqual(m.content_scripts[0].js, ['filters.js', 'content.js']);
   assert.strictEqual(m.content_scripts[0].run_at, 'document_start');
 });
+
+test('manifest commands: toggle-color-correction + toggle-panel (v0.9.0)', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+  assert.deepStrictEqual(Object.keys(m.commands), ['toggle-color-correction', 'toggle-panel']);
+  assert.strictEqual(m.commands['toggle-panel'].suggested_key.default, 'Ctrl+Shift+P');
+  assert.strictEqual(m.commands['toggle-panel'].suggested_key.mac, 'Command+Shift+P');
+  assert.strictEqual(m.commands['toggle-panel'].description, '__MSG_cmdTogglePanel__');
+  assert.strictEqual(m.commands['toggle-color-correction'].suggested_key.default, 'Ctrl+Shift+U');
+});

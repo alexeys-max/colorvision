@@ -31,5 +31,8 @@
   "cv_popup_disabled_heading": { "message": "Коррекция отключена на этих сайтах" },
   "cv_popup_reenable": { "message": "Включить" },
   "cv_onb_settings_hint": { "message": "Настройки: кликните правой кнопкой мыши по значку расширения и выберите «Параметры»." },
-  "cv_panel_hide_panel": { "message": "Скрыть панель" }
+  "cv_panel_hide_panel": { "message": "Скрыть панель" },
+  "cv_popup_hidden_heading": { "message": "Панель скрыта на этих сайтах" },
+  "cv_popup_show_panel": { "message": "Показать панель" },
+  "cmdTogglePanel": { "message": "Показать или скрыть панель" }
 }
