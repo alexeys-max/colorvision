@@ -27,7 +27,7 @@ listing when it appears.
 
 ## What's new
 
-### v0.4.0 (2026-11-26) — color correction math
+### v0.4.0 (2026-11-27) — color correction math
 
 Real daltonization replaces the placeholder filter: the canonical Fidaner 2005 procedure
 with Machado 2009 simulation matrices in linear RGB, collapsed into a single 3×3 matrix

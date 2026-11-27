@@ -45,11 +45,14 @@ are therefore **derived from the procedure by symmetry** with the canonical `E_p
 
 - `E_protan` kills the error contribution of the R channel (the lost channel for protan) and mixes
   it into the two surviving channels with weights 0.7 (each), identity diagonal elsewhere.
-- `E_deutan` mirrors this with G as the lost channel: error of G is zeroed, the surviving R channel
-  takes it scaled by −0.3, B keeps its identity row. The −0.3 sign pushes the red-green error into
-  the blue axis, the direction protanopes/deuteranopes can still perceive (blue-yellow axis).
-- `E_tritan` mirrors this with B as the lost channel: error of B is zeroed, the surviving G channel
-  takes it scaled by −0.3.
+- `E_deutan` mirrors this with G as the lost channel: error of G is zeroed (its row is [0, 0, 0]),
+  R and B keep identity diagonals, and the surviving R channel receives a scaled copy of the B-error
+  (−0.3 in row R). The negative sign shifts blue-yellow error along the axis deuteranopes can still
+  perceive.
+- `E_tritan` mirrors this with B as the lost channel: B keeps only a scaled copy of the G-error
+  (−0.3 in row B), R and G keep identity diagonals. Note this candidate does not fully zero the
+  B error row (deviation from the strict `E_protan` symmetry, kept as-is from plan §4.3 candidates
+  since no verified per-kind source exists).
 
 These are the candidate matrices from plan §4.3. Justification is validated by the double-pass test
 (§8.2) over the confusable pairs; a failure of that test for deutan/tritan is a stop gate

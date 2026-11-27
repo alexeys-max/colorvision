@@ -28,11 +28,6 @@ function simLinear(linear, kind, severity) {
   return mulMatVec(CV.getSimMatrix(kind, severity), linear);
 }
 
-function correctSrgb(rgb, kind, severity, intensity) {
-  const lin = rgb.map((v) => v / 255).map(CV.decode);
-  const out = mulMatVec(CV.getCorrectionMatrix(kind, severity, intensity), lin);
-  return out.map((c) => Math.min(Math.max(c, 0), 1)).map(CV.encode);
-}
 
 function linearToXyz(lin) {
   return [
@@ -135,13 +130,30 @@ test('D == I at severity 0 for any intensity (tolerance 1e-6)', () => {
   }
 });
 
-test('decode/encode tables within 1/510 of exact function', () => {
-  for (const [table, fn] of [[CV.buildDecodeTable(), CV.decode], [CV.buildEncodeTable(), CV.encode]]) {
+test('decode/encode tables within 1/510 of spec formulas (independent reference)', () => {
+  // Reference straight from the sRGB spec (plan §4.4), deliberately NOT CV.decode/CV.encode:
+  // comparing the table against the same function that built it would be a tautology.
+  const specDecode = (x) => (x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+  const specEncode = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
+  for (const [table, fn] of [[CV.buildDecodeTable(), specDecode], [CV.buildEncodeTable(), specEncode]]) {
     for (let i = 0; i < 256; i++) {
       const exact = fn(i / 255);
       assert.ok(Math.abs(table[i] - exact) <= 1 / 510, 'table[' + i + '] diff=' + Math.abs(table[i] - exact));
     }
   }
+});
+
+test('formatTable roundtrip keeps 1/510 accuracy (SVG string path)', () => {
+  const svg = CV.buildFilterSvg('deutan', 1.0, 0.6);
+  const values = svg.match(/tableValues="([^"]+)"/g).map((m) => m.match(/"([^"]+)"/)[1].split(' ').map(Number));
+  assert.strictEqual(values.length, 6, 'expected 6 tableValues blocks (decode+encode × RGB)');
+  const refs = [CV.buildDecodeTable(), CV.buildDecodeTable(), CV.buildDecodeTable(), CV.buildEncodeTable(), CV.buildEncodeTable(), CV.buildEncodeTable()];
+  values.forEach((parsed, idx) => {
+    assert.strictEqual(parsed.length, 256);
+    for (let i = 0; i < 256; i++) {
+      assert.ok(Math.abs(parsed[i] - refs[idx][i]) <= 1 / 510, 'block ' + idx + ' [' + i + '] diff');
+    }
+  });
 });
 
 const PAIRS = {
