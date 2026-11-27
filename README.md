@@ -21,11 +21,25 @@ code at all.
 
 ## Status
 
-Early development. The first working version is in progress — see the
-[Releases](https://github.com/alexeys-max/colorvision/releases) page and the Web Store
-listing when it appears.
+First public-ready version: install, pick your deficiency type in the 10-second
+onboarding, done. See the [Releases](https://github.com/alexeys-max/colorvision/releases)
+page and the Web Store listing when it appears.
+
+## Translations
+
+The interface ships in English, Russian, German and French. Additional languages are
+welcome — the strings live in `_locales/<lang>/messages.json` (English is the source of
+truth); a pull request adding a locale is the easiest contribution.
 
 ## What's new
+
+### v0.7.0 (2026-11-27) — hotkey + polish
+
+Toggle correction from the keyboard (Ctrl+Shift+U, Cmd+Shift+U on macOS) with the
+shortcut hinted in the popup and onboarding. Service worker hardened (session access
+level errors can no longer surface as unhandled rejections). E2E suite extended to 18
+checks: a kind switch at working parameters now proves the filter matrix actually
+changes, and panel styling is verified through its closed shadow DOM.
 
 ### v0.6.0 (2026-11-27) — onboarding
 
