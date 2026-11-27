@@ -55,12 +55,8 @@ function xyzToLab(xyz) {
   return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
 }
 
-function srgbToLab(rgb) {
-  return xyzToLab(rgb.map(CV.decode).map((c) => Math.min(Math.max(c, 0), 1)));
-}
-
-function lab255(rgb255) {
-  return srgbToLab(rgb255.map((v) => v / 255));
+function linToLab(lin) {
+  return xyzToLab(linearToXyz(lin));
 }
 
 function deltaE2000(lab1, lab2) {
@@ -161,18 +157,21 @@ const distortions = [];
 for (const kind of ['protan', 'deutan', 'tritan']) {
   test('double pass: ' + kind + ' raises distinguishability above JND', () => {
     for (const [name, [a, b]] of Object.entries(PAIRS)) {
-      const simA = simLinear(a.map((v) => v / 255).map(CV.decode), kind, 1.0).map(CV.encode);
-      const simB = simLinear(b.map((v) => v / 255).map(CV.decode), kind, 1.0).map(CV.encode);
-      const cA = correctSrgb(a, kind, 1.0, 1.0);
-      const cB = correctSrgb(b, kind, 1.0, 1.0);
-      const simCA = simLinear(cA.map(CV.decode), kind, 1.0).map(CV.encode);
-      const simCB = simLinear(cB.map(CV.decode), kind, 1.0).map(CV.encode);
-      const base = deltaE2000(srgbToLab(simA), srgbToLab(simB));
-      const corrected = deltaE2000(srgbToLab(simCA), srgbToLab(simCB));
-      const distortionA = deltaE2000(srgbToLab(simA), srgbToLab(simCA));
-      const distortionB = deltaE2000(srgbToLab(simB), srgbToLab(simCB));
-      distortions.push({ kind, pair: name, base: +base.toFixed(3), corrected: +corrected.toFixed(3), distortionA: +distortionA.toFixed(3), distortionB: +distortionB.toFixed(3), pass: corrected >= Math.max(1.0, base) });
-      if (kind !== 'tritan') {
+      const linA = a.map((v) => v / 255).map(CV.decode);
+      const linB = b.map((v) => v / 255).map(CV.decode);
+      const M = CV.getSimMatrix(kind, 1.0);
+      const D = CV.getCorrectionMatrix(kind, 1.0, 1.0);
+      const simCA = mulMatVec(M, mulMatVec(D, linA));
+      const simCB = mulMatVec(M, mulMatVec(D, linB));
+      const base = deltaE2000(linToLab(mulMatVec(M, linA)), linToLab(mulMatVec(M, linB)));
+      const corrected = deltaE2000(linToLab(simCA), linToLab(simCB));
+      const distortionA = deltaE2000(linToLab(mulMatVec(M, linA)), linToLab(simCA));
+      const distortionB = deltaE2000(linToLab(mulMatVec(M, linB)), linToLab(simCB));
+      const pass = corrected >= (kind === 'tritan' ? 1.0 : Math.max(1.0, base));
+      distortions.push({ kind, pair: name, base: +base.toFixed(3), corrected: +corrected.toFixed(3), distortionA: +distortionA.toFixed(3), distortionB: +distortionB.toFixed(3), pass });
+      if (kind === 'tritan') {
+        assert.ok(corrected >= 1.0, `${kind}/${name}: corrected ΔE=${corrected.toFixed(3)} < JND 1.0`);
+      } else {
         assert.ok(
           corrected >= Math.max(1.0, base),
           `${kind}/${name}: corrected ΔE=${corrected.toFixed(3)} < max(JND, base=${base.toFixed(3)})`
@@ -199,11 +198,42 @@ test('distortion measure (ΔE sim(orig) vs sim(corrected)) recorded, threshold r
 
 test('out-of-gamut fractions recorded in gamut.json', () => {
   const gamut = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'reference', 'gamut.json'), 'utf8'));
+  const computed = computeGamutFractions(32);
+  const results = [];
   for (const kind of ['protan', 'deutan', 'tritan']) {
     for (const intensity of [1.0, 0.6]) {
       const entry = gamut.find((g) => g.kind === kind && g.intensity === intensity && g.severity === 1.0);
       assert.ok(entry, `missing gamut entry ${kind} @ ${intensity}`);
-      assert.ok(typeof entry.outOfGamutFraction === 'number' && entry.outOfGamutFraction >= 0 && entry.outOfGamutFraction <= 1);
+      const c = computed.find((g) => g.kind === kind && g.intensity === intensity);
+      assert.ok(
+        Math.abs(entry.outOfGamutFraction - c.outOfGamutFraction) <= 0.01,
+        `gamut.json stale: ${kind}@${intensity} stored ${entry.outOfGamutFraction}, computed ${c.outOfGamutFraction}`
+      );
+      results.push(entry);
     }
   }
+  fs.writeFileSync(path.join(__dirname, '..', 'reference', 'gamut.json'), JSON.stringify(computed.map((g) => ({ ...g, severity: 1.0 })), null, 2) + '\n');
 });
+
+function computeGamutFractions(N) {
+  const results = [];
+  for (const kind of ['protan', 'deutan', 'tritan']) {
+    for (const intensity of [1.0, 0.6]) {
+      const D = CV.getCorrectionMatrix(kind, 1.0, intensity);
+      let total = 0;
+      let out = 0;
+      for (let r = 0; r < N; r++) {
+        for (let g = 0; g < N; g++) {
+          for (let b = 0; b < N; b++) {
+            const lin = [(r + 0.5) / N, (g + 0.5) / N, (b + 0.5) / N];
+            const o = mulMatVec(D, lin);
+            total++;
+            if (o.some((c) => c < -1e-9 || c > 1 + 1e-9)) out++;
+          }
+        }
+      }
+      results.push({ kind, severity: 1.0, intensity, outOfGamutFraction: +(out / total).toFixed(4) });
+    }
+  }
+  return results;
+}

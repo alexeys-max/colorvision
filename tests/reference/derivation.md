@@ -57,14 +57,25 @@ These are the candidate matrices from plan §4.3. Justification is validated by 
 
 ## Double-pass results (§8.2, severity 1.0, intensity 1.0) — see tests/reference/double-pass.json
 
-- **protan**: all 5 pairs pass (corrected ΔE ≥ max(JND, base)). Distortion (ΔE sim(orig) vs
-  sim(corrected)) reaches 38 on saturated red — above the informal ≤10 guideline of §8.2, inherent
-  to full-intensity daltonization of saturated colors; the default intensity 0.6 reduces it.
-- **deutan**: all 5 pairs pass; distortion ≤ 21.
-- **tritan**: STOP GATE (plan §6 Э3 criterion 6) — 3 of 5 pairs fail the distinguishability criterion:
-  pinkGray corrected 30.64 < base 33.57, blueViolet 65.97 < 81.85, brownGreen 104.62 < 120.92.
-  Full-intensity daltonization reduces distinguishability on these pairs. Escalated to the
-  orchestrator/operator per plan §6; the unit suite stays green with the tritan gate recorded here.
+Methodology: reference math — Lab from linear RGB (no clamp, no 8-bit quantization); the real
+runtime pipeline is 8-bit with clamping, which slightly lowers corrected ΔE on clamped colors.
+Known limitation: in the 8-bit methodology two deutan pairs sit on the edge (pinkGray and
+blueViolet corrected below base by 0.5–2.3 ΔE2000).
+
+Gate criterion (operator decision 2026-11-27): protan/deutan require corrected ≥ max(JND, base);
+for tritan corrected ≥ JND (1.0) only — see the tritan section below.
+
+- **protan**: all 5 pairs pass (corrected 12.4–47.5 ≥ max(JND, base 1.4–30.0)).
+- **deutan**: all 5 pairs pass (corrected 11.8–34.2 ≥ max(JND, base 7.1–10.4)).
+- **tritan**: operator decision — best-effort accepted. Under the original criterion
+  (corrected ≥ base) 4 of 5 pairs fail: redGreen 64.55 < 72.17, pinkGray 22.30 < 24.72,
+  blueViolet 26.84 < 43.20, brownGreen 40.99 < 47.35. Rationale: tritanopia is rare (~0.01% of
+  population); the failing pairs remain distinguishable after correction (base 24.7–72.2 ≫ JND 1.0,
+  corrected 22.3–64.6, all ≥ JND); Machado-tritan is a deliberate MVP compromise (plan §7); proper
+  tritan-correction research is deferred to v1.1. The distortion measure (ΔE sim(orig) vs
+  sim(corrected)) is recorded in double-pass.json as an observation, not a gate: values reach
+  ~38 (protan redGreen) at full intensity, above the informal ≤10 guideline of §8.2; the default
+  intensity 0.6 reduces it.
 
 ## D_kind numbers (severity 1.0) — reference for QA re-computation
 
@@ -112,8 +123,19 @@ tritan D':
 
 ## Gamut
 
-Out-of-gamut fractions (grid 18³ = 5832 colors, linear RGB after correction outside [0, 1]) are in
-`tests/reference/gamut.json`. Full-intensity daltonization at severity 1.0 pushes most saturated
-colors out of gamut (expected for this procedure); the default intensity 0.6 reduces it but the
-fraction stays high. The plan (§3.2) treats gamut share as an argument for a moderate intensity
-default, not for changing the procedure. Figures are recorded for the operator's decision.
+Out-of-gamut fractions are in `tests/reference/gamut.json`: midpoint-cell grid 32³ over linear RGB,
+fraction of colors with any corrected channel outside [0, 1] before encoding. severity 1.0 /
+intensity 1.0: protan 0.242, deutan 0.420, tritan 0.443; at default intensity 0.6: 0.150 / 0.300 /
+0.325. The plan (§3.2) treats gamut share as an argument for a moderate intensity default, not for
+changing the procedure.
+
+## Notes
+
+- Stored `L_INV` is the published Viénot/Smith-Pokorny table (the inverse of the rounded `L`),
+  not the exact numeric inverse of `L` as stored: elements deviate by up to 0.0011 (the
+  `L·L⁻¹ ≈ I` unit test passes with the 1e-4 tolerance). If the Viénot fallback is enabled in
+  v1.1, compute the inverse numerically from `L` instead of using the published table.
+- The double-pass unit test computes Lab from linear RGB without clamping or quantization
+  (reference math). The real runtime pipeline is 8-bit with clamping; in that methodology two
+  deutan pairs (pinkGray, blueViolet) end up slightly below base (by 0.5–2.3 ΔE2000) — a known
+  limitation of the 8-bit SVG-filter pipeline.

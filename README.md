@@ -33,7 +33,10 @@ Real daltonization replaces the placeholder filter: the canonical Fidaner 2005 p
 with Machado 2009 simulation matrices in linear RGB, collapsed into a single 3×3 matrix
 per filter. Severity (0.1–1.0, all 11 Machado steps with lerp) and intensity (0–1, default
 0.6) are independent parameters. Verified references live in `tests/reference/`
-(derivation, double-pass ΔE2000 metrics, out-of-gamut fractions).
+(derivation, double-pass ΔE2000 metrics, out-of-gamut fractions). For tritan
+(rare, ~0.01%), correction is best-effort: colors stay above the visibility
+threshold, but full separation of some confusable pairs is not guaranteed —
+deeper tritan research is planned for v1.1.
 
 ### v0.3.0 (2026-11-26) — filter mechanics
 

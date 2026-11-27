@@ -3,36 +3,36 @@
     "kind": "protan",
     "severity": 1,
     "intensity": 1,
-    "outOfGamutFraction": 0.8646
+    "outOfGamutFraction": 0.2418
   },
   {
     "kind": "protan",
     "severity": 1,
     "intensity": 0.6,
-    "outOfGamutFraction": 0.7554
+    "outOfGamutFraction": 0.1499
   },
   {
     "kind": "deutan",
     "severity": 1,
     "intensity": 1,
-    "outOfGamutFraction": 0.9081
+    "outOfGamutFraction": 0.4196
   },
   {
     "kind": "deutan",
     "severity": 1,
     "intensity": 0.6,
-    "outOfGamutFraction": 0.8188
+    "outOfGamutFraction": 0.2995
   },
   {
     "kind": "tritan",
     "severity": 1,
     "intensity": 1,
-    "outOfGamutFraction": 0.9169
+    "outOfGamutFraction": 0.4428
   },
   {
     "kind": "tritan",
     "severity": 1,
     "intensity": 0.6,
-    "outOfGamutFraction": 0.8237
+    "outOfGamutFraction": 0.3248
   }
 ]
