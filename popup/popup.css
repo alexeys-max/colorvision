@@ -133,6 +133,10 @@ body.popup {
   gap: var(--cv-space-2);
 }
 
+/* Кнопка .popup__button удалена вместе с «Hide on this site»: в popup она не
+   нужна (popup без permission tabs/activeTab не знает hostname вкладки — §2.3),
+   кнопка живёт в панели (.panel__hide). */
+
 .popup__preset {
   min-width: 64px;           /* три пресета помещаются, цель ≥ 44px остаётся */
   min-height: var(--cv-target);
@@ -145,21 +149,7 @@ body.popup {
   cursor: pointer;
 }
 
-.popup__button {
-  flex: 1 1 100%;
-  min-height: var(--cv-target);
-  padding: 0 var(--cv-space-3);
-  border: 1px solid var(--cv-color-border);
-  border-radius: var(--cv-radius);
-  background: var(--cv-color-surface);
-  color: var(--cv-color-text);
-  font: inherit;
-  cursor: pointer;
-  white-space: normal; /* длинная de/fr-подпись переносится внутри кнопки */
-}
-
-.popup__preset:hover,
-.popup__button:hover {
+.popup__preset:hover {
   border-color: var(--cv-color-accent);
 }
 
@@ -168,8 +158,7 @@ body.popup {
 .popup__radio input:focus-visible + span,
 .popup__radio input:focus-visible,
 .popup__range:focus-visible,
-.popup__preset:focus-visible,
-.popup__button:focus-visible {
+.popup__preset:focus-visible {
   outline: 2px solid var(--cv-color-accent);
   outline-offset: 2px;
 }

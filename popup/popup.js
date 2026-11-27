@@ -1,0 +1,72 @@
+const KINDS = ['protan', 'deutan', 'tritan'];
+
+function sanitizeState(state) {
+  const s = state && typeof state === 'object' ? state : {};
+  if (typeof s.schema !== 'number' || s.schema > 1) return { schema: 1, enabled: true, kind: 'deutan', severity: 1.0, intensity: 0.6, panelPosition: { x: 16, y: 16 }, siteOverrides: {} };
+  return {
+    schema: 1,
+    enabled: Boolean(s.enabled),
+    kind: KINDS.includes(s.kind) ? s.kind : 'deutan',
+    severity: typeof s.severity === 'number' && s.severity >= 0.1 && s.severity <= 1.0 ? s.severity : 1.0,
+    intensity: typeof s.intensity === 'number' && s.intensity >= 0 && s.intensity <= 1 ? s.intensity : 0.6,
+    panelPosition: s.panelPosition && typeof s.panelPosition === 'object' ? s.panelPosition : { x: 16, y: 16 },
+    siteOverrides: s.siteOverrides && typeof s.siteOverrides === 'object' ? s.siteOverrides : {}
+  };
+}
+
+const enabledInput = document.getElementById('cv-enabled');
+const kindGroup = document.getElementById('cv-kind');
+const severityInput = document.getElementById('cv-severity');
+const intensityInput = document.getElementById('cv-intensity');
+const presetGroup = document.getElementById('cv-intensity-preset');
+
+function reflect(state) {
+  enabledInput.checked = state.enabled;
+  const radio = kindGroup.querySelector(`input[value="${state.kind}"]`);
+  if (radio) radio.checked = true;
+  severityInput.value = String(state.severity);
+  intensityInput.value = String(state.intensity);
+}
+
+function updateState(mutate) {
+  chrome.storage.local.get('state', (got) => {
+    const state = sanitizeState(got ? got.state : null);
+    mutate(state);
+    chrome.storage.local.set({ state });
+  });
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.state) return;
+  reflect(sanitizeState(changes.state.newValue));
+});
+
+enabledInput.addEventListener('change', (e) => {
+  updateState((s) => { s.enabled = e.target.checked; });
+});
+
+kindGroup.addEventListener('change', (e) => {
+  updateState((s) => { s.kind = e.target.value; });
+});
+
+severityInput.addEventListener('input', (e) => {
+  updateState((s) => { s.severity = parseFloat(e.target.value); });
+});
+
+intensityInput.addEventListener('input', (e) => {
+  updateState((s) => { s.intensity = parseFloat(e.target.value); });
+});
+
+presetGroup.addEventListener('click', (e) => {
+  const el = e.target.closest('.popup__preset');
+  if (!el) return;
+  el.addEventListener('click', (e) => {
+    const v = parseFloat(e.currentTarget.dataset.preset);
+    updateState((s) => { s.intensity = v; });
+    intensityInput.value = String(v);
+  });
+});
+
+chrome.storage.local.get('state', (got) => {
+  reflect(sanitizeState(got ? got.state : null));
+});

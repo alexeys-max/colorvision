@@ -15,16 +15,22 @@
 </head>
 <body>
 
-  <!-- Корень shadow tree: cv-panel — хост, сюда же монтируется all: initial (см. panel.css) -->
-  <div class="panel" id="cv-panel" role="toolbar" aria-orientation="vertical">
+  <!-- Корень shadow tree: cv-panel — хост. По умолчанию панель свёрнута (§5.1):
+       класс-модификатор panel--collapsed тоглится panel.js, в свёрнутом виде
+       виден только toggle. Позицию top/left panel.js задаёт инлайном из
+       state.panelPosition (единственный разрешённый инлайн-стиль). -->
+  <div class="panel panel--collapsed" id="cv-panel" role="toolbar" aria-orientation="vertical">
 
-    <!-- Свернуть/развернуть панель (по умолчанию свёрнута — §5.1) -->
-    <button type="button" id="cv-panel-toggle" class="panel__toggle">
+    <!-- Свернуть/развернуть панель. Toggle — ещё и рукоять drag: JS отличает
+         drag от клика по порогу перемещения указателя. В разметке collapse-ключ;
+         expand-вариант JS подставляет программно (chrome.i18n.getMessage). -->
+    <button type="button" id="cv-panel-toggle" class="panel__toggle"
+            aria-expanded="false" aria-controls="cv-panel-body">
       <span data-i18n="cv_panel_toggle_collapse"></span>
     </button>
 
-    <!-- Развёрнутое содержимое -->
-    <div class="panel__body">
+    <!-- Развёрнутое содержимое; скрывается модификатором .panel--collapsed -->
+    <div class="panel__body" id="cv-panel-body">
       <label class="panel__row panel__switch" for="cv-panel-enabled">
         <input type="checkbox" id="cv-panel-enabled" class="panel__checkbox">
         <span class="panel__label" data-i18n="cv_panel_enabled_label"></span>
@@ -38,6 +44,11 @@
           <option value="tritan" data-i18n="cv_popup_kind_tritan"></option>
         </select>
       </label>
+
+      <!-- Скрыть панель и фильтр на текущем сайте (переехала из popup: popup без
+           permission tabs/activeTab не знает hostname вкладки). Ключ переиспользуем —
+           текст универсален для обеих поверхностей. -->
+      <button type="button" id="cv-hide-site" class="panel__hide" data-i18n="cv_popup_hide_site"></button>
     </div>
   </div>
 

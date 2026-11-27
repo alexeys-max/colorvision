@@ -230,6 +230,9 @@ try {
   report(5, 'top frame only: no svg inside iframe', frames.topSvg && !frames.frameSvg,
     `topSvg=${frames.topSvg} frameSvg=${frames.frameSvg}`);
 
+  // The E4a in-page panel (fixed, top-left default 16/16) would overlap the
+  // swatch at the body origin — hide the host for the pixel-comparison tests.
+  await page.evaluate(() => { document.getElementById('cv-panel').style.display = 'none'; });
   const topSwatch = page.locator('#swatch');
   const frameSwatch = page.frames().find((f) => f !== page.mainFrame() && f.url().startsWith('http'));
   const topPng = await topSwatch.screenshot();
@@ -263,6 +266,88 @@ try {
   }
   report(8, 'filter restored within 1s after foreign style write', restored,
     'filter/data-cv not restored within 1s');
+
+  // E4a: popup-free contract checks — state writes from the service worker must be
+  // reflected by panel.js (filter change, position, per-site hide).
+  await page.goto(pageUrl());
+  await waitForFilter(page);
+
+  const filterBefore = await page.evaluate(() => getComputedStyle(document.documentElement).filter);
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.kind = 'protan';
+    await chrome.storage.local.set({ state });
+  });
+  let filterAfter = null;
+  const t9 = Date.now();
+  while (Date.now() - t9 < 2000) {
+    const f = await page.evaluate(() => getComputedStyle(document.documentElement).filter);
+    if (f !== filterBefore) { filterAfter = f; break; }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  report(9, 'panel/content reacts to kind change via onChanged (filter value changes)', Boolean(filterAfter),
+    `filter before=${filterBefore} after=${filterAfter === null ? 'unchanged after 2s' : filterAfter}`);
+
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.panelPosition = { x: 100, y: 50 };
+    await chrome.storage.local.set({ state });
+  });
+  let posApplied = false;
+  const t10a = Date.now();
+  while (Date.now() - t10a < 2000) {
+    posApplied = await page.evaluate(() => {
+      const h = document.getElementById('cv-panel');
+      return Boolean(h) && h.style.top === '50px' && h.style.left === '100px';
+    });
+    if (posApplied) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await page.reload();
+  await waitForFilter(page);
+  const posAfterReload = await page.evaluate(() => {
+    const h = document.getElementById('cv-panel');
+    return Boolean(h) && h.style.top === '50px' && h.style.left === '100px';
+  });
+  report(10, 'panel position persists across reload', posApplied && posAfterReload,
+    `applied=${posApplied} afterReload=${posAfterReload}`);
+
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.siteOverrides[location.protocol === 'https:' ? location.hostname : '127.0.0.1'] = { enabled: false };
+    await chrome.storage.local.set({ state });
+  });
+  let hidden = false;
+  const t11 = Date.now();
+  while (Date.now() - t11 < 2000) {
+    hidden = await page.evaluate(() => {
+      const h = document.getElementById('cv-panel');
+      return Boolean(h) && h.style.display === 'none';
+    });
+    if (hidden) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    delete state.siteOverrides['127.0.0.1'];
+    await chrome.storage.local.set({ state });
+  });
+  let shown = false;
+  const t11b = Date.now();
+  while (Date.now() - t11b < 2000) {
+    shown = await page.evaluate(() => {
+      const h = document.getElementById('cv-panel');
+      return Boolean(h) && h.style.display === '';
+    });
+    if (shown) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  report(11, 'siteOverrides hides panel, removing override restores it', hidden && shown,
+    `hidden=${hidden} restored=${shown}`);
 
   const swErrs = sw ? await readSwErrors(sw) : ['service worker was not loaded'];
   if (swErrs.length) failed++;
