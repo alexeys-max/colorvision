@@ -155,7 +155,7 @@ function buildSvgWithMatrix(matrix, content) {
     '<feFuncB type="table" tableValues="' + encode + '"/>' +
     '</feComponentTransfer>' +
     '</filter>' +
-    (content || '') +
+    (content ? '<g filter="url(#cv-f-' + token + ')">' + content + '</g>' : '') +
     '</svg>'
   );
 }

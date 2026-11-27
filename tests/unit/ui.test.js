@@ -61,6 +61,17 @@ test('i18n contract: data-i18n keys exist in en and locales key sets match', () 
   }
 });
 
+test('event targets are captured synchronously before async state writes', () => {
+  for (const f of ['popup/popup.js', 'panel/panel.js', 'onboarding.js']) {
+    for (const [i, line] of read(f).split('\n').entries()) {
+      const m = line.match(/e\.target\.(value|checked)/);
+      if (!m) continue;
+      assert.ok(/^const (value|checked) = e\.target\./.test(line.trim()),
+        `${f}:${i + 1} reads e.target.${m[1]} outside a synchronous const capture`);
+    }
+  }
+});
+
 test('no hardcoded UI strings in HTML (title and numeric presets allowed)', () => {
   const allow = ['<title>Color Vision</title>', '<title>Color Vision — panel</title>'];
   for (const f of ['popup/popup.html', 'panel/panel.html', 'onboarding.html']) {

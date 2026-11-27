@@ -472,6 +472,13 @@ try {
     const filled = await onbPage.evaluate(() =>
       [...document.querySelectorAll('.onb__preview[data-sim]')].map((p) =>
         p.querySelectorAll('svg [fill]').length));
+    const filtered = await onbPage.evaluate(() =>
+      [...document.querySelectorAll('.onb__preview[data-sim] svg')].map((svg) => {
+        const f = svg.querySelector('filter[id^="cv-f-"]');
+        if (!f) return 0;
+        return [...svg.querySelectorAll('[filter]')].filter((n) =>
+          n.getAttribute('filter') === 'url(#' + f.id + ')').length;
+      }));
     const clicked = await onbPage.evaluate(() => {
       const input = document.querySelector('#cv-onb-kind input[value="protan"]');
       if (!input) return false;
@@ -484,8 +491,9 @@ try {
       storedKind = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.kind);
       if (storedKind !== 'protan') await new Promise((r) => setTimeout(r, 100));
     }
-    kindOk = clicked && previews === 3 && storedKind === 'protan' && filled.length === 3 && filled.every((n) => n >= 10);
-    kindDetail = `clicked=${clicked} previews=${previews} filled=[${filled}] storedKind=${storedKind}`;
+    kindOk = clicked && previews === 3 && storedKind === 'protan' && filled.length === 3 && filled.every((n) => n >= 10) &&
+      filtered.length === 3 && filtered.every((n) => n >= 1);
+    kindDetail = `clicked=${clicked} previews=${previews} filled=[${filled}] filtered=[${filtered}] storedKind=${storedKind}`;
   }
   report(14, 'card click writes kind, 3 sim previews rendered', kindOk, kindDetail);
 

@@ -156,6 +156,15 @@ test('formatTable roundtrip keeps 1/510 accuracy (SVG string path)', () => {
   });
 });
 
+test('buildSimSvg applies its filter to the preview content', () => {
+  const svg = CV.buildSimSvg('deutan');
+  assert.ok(svg.includes('filter="url(#cv-f-'), 'content is not wrapped in a filtered group');
+  assert.strictEqual((svg.match(/<circle /g) || []).length, 9, 'expected 9 preview circles');
+  const token = svg.match(/filter id="cv-f-([^"]+)"/)[1];
+  assert.ok(svg.includes('filter="url(#cv-f-' + token + ')"'), 'group must reference its own filter token');
+  assert.strictEqual((svg.match(/filter="url\(#cv-f-/g) || []).length, 1, 'only the content group carries the filter');
+});
+
 const PAIRS = {
   redGreen: [[220, 40, 40], [40, 180, 60]],
   orangeYellow: [[240, 150, 30], [235, 220, 60]],

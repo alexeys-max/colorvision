@@ -373,11 +373,13 @@ toggle.addEventListener("pointerup", () => {
 });
 
 enabled.addEventListener("change", (e) => {
-  updateState((s) => { s.enabled = e.target.checked; });
+  const checked = e.target.checked;
+  updateState((s) => { s.enabled = checked; });
 });
 
 kind.addEventListener("change", (e) => {
-  updateState((s) => { s.kind = e.target.value; });
+  const value = e.target.value;
+  updateState((s) => { s.kind = value; });
 });
 
 hide.addEventListener("click", () => {

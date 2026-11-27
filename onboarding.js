@@ -45,11 +45,13 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 kindGroup.addEventListener('change', (e) => {
-  updateState((s) => { s.kind = e.target.value; });
+  const value = e.target.value;
+  updateState((s) => { s.kind = value; });
 });
 
 intensityInput.addEventListener('input', (e) => {
-  updateState((s) => { s.intensity = parseFloat(e.target.value); });
+  const value = e.target.value;
+  updateState((s) => { s.intensity = parseFloat(value); });
 });
 
 skipButton.addEventListener('click', () => {

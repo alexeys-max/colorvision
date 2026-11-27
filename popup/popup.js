@@ -42,19 +42,23 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 enabledInput.addEventListener('change', (e) => {
-  updateState((s) => { s.enabled = e.target.checked; });
+  const checked = e.target.checked;
+  updateState((s) => { s.enabled = checked; });
 });
 
 kindGroup.addEventListener('change', (e) => {
-  updateState((s) => { s.kind = e.target.value; });
+  const value = e.target.value;
+  updateState((s) => { s.kind = value; });
 });
 
 severityInput.addEventListener('input', (e) => {
-  updateState((s) => { s.severity = parseFloat(e.target.value); });
+  const value = e.target.value;
+  updateState((s) => { s.severity = parseFloat(value); });
 });
 
 intensityInput.addEventListener('input', (e) => {
-  updateState((s) => { s.intensity = parseFloat(e.target.value); });
+  const value = e.target.value;
+  updateState((s) => { s.intensity = parseFloat(value); });
 });
 
 presetGroup.addEventListener('click', (e) => {
