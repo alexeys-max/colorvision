@@ -27,8 +27,8 @@
   "cv_onb_skip": { "message": "Пропустить" },
   "cv_onb_done": { "message": "Готово" },
   "cv_popup_hotkey_hint": { "message": "Включить или выключить коррекцию: Ctrl+Shift+U" },
-  "cv_onb_hotkey_hint": { "message": "Включить или выключить коррекцию можно также клавишами Ctrl+Shift+U" },
-  "cv_popup_disabled_heading": { "message": "Коррекция отключена на сайтах" },
+  "cv_onb_hotkey_hint": { "message": "Включить или выключить коррекцию можно также сочетанием клавиш Ctrl+Shift+U" },
+  "cv_popup_disabled_heading": { "message": "Коррекция отключена на этих сайтах" },
   "cv_popup_reenable": { "message": "Включить" },
-  "cv_onb_settings_hint": { "message": "Настройки: правый клик по значку расширения — «Параметры»." }
+  "cv_onb_settings_hint": { "message": "Настройки: кликните правой кнопкой мыши по значку расширения и выберите «Параметры»." }
 }
