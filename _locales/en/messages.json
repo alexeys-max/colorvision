@@ -25,5 +25,7 @@
   "cv_onb_kind_tritan_desc": { "message": "Blue and green, yellow and pink are easy to confuse.", "description": "Onboarding: tritanopia card description" },
   "cv_onb_intensity_label": { "message": "Correction strength", "description": "Onboarding: label for the correction strength slider" },
   "cv_onb_skip": { "message": "Skip", "description": "Onboarding: skip button" },
-  "cv_onb_done": { "message": "Done", "description": "Onboarding: finish button" }
+  "cv_onb_done": { "message": "Done", "description": "Onboarding: finish button" },
+  "cv_popup_hotkey_hint": { "message": "Toggle correction: Ctrl+Shift+U", "description": "Popup: hint showing the toggle keyboard shortcut" },
+  "cv_onb_hotkey_hint": { "message": "You can also toggle with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" }
 }

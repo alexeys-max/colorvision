@@ -25,5 +25,7 @@
   "cv_onb_kind_tritan_desc": { "message": "Bleu et vert, jaune et rose se confondent facilement." },
   "cv_onb_intensity_label": { "message": "Intensité de correction" },
   "cv_onb_skip": { "message": "Passer" },
-  "cv_onb_done": { "message": "Terminé" }
+  "cv_onb_done": { "message": "Terminé" },
+  "cv_popup_hotkey_hint": { "message": "Basculer la correction : Ctrl+Maj+U" },
+  "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi basculer avec Ctrl+Maj+U" }
 }

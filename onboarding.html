@@ -60,6 +60,13 @@
     <input type="range" id="cv-onb-intensity" class="onb__range" min="0" max="1" step="0.05" value="0.6">
   </div>
 
+  <!-- Подсказка о хоткее: текст подставляет onboarding.js из i18n-ключа (не data-i18n),
+       потому что на mac JS заменяет токен Ctrl на Cmd (replace первого вхождения —
+       отдельный ключ на платформу не нужен: локали формулируют фразу по-своему,
+       а замене подлежит только токен клавиши). Вывод через textContent — strict CSP
+       расширения запрещает innerHTML/инлайн-скрипты. -->
+  <p class="onb__hint" id="cv-onb-hotkey-hint"></p>
+
   <!-- Skip: сохраняет дефолт и закрывает — онбординг не барьер; Done: сохранить выбор и закрыть -->
   <footer class="onb__foot">
     <button type="button" class="onb__button onb__button--secondary" id="cv-onb-skip"

@@ -68,3 +68,10 @@ presetGroup.addEventListener('click', (e) => {
 chrome.storage.local.get('state', (got) => {
   reflect(sanitizeState(got ? got.state : null));
 });
+
+const hotkeyHint = document.getElementById('cv-hotkey-hint');
+if (hotkeyHint) {
+  const msg = chrome.i18n.getMessage('cv_popup_hotkey_hint');
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  hotkeyHint.textContent = isMac ? msg.replace('Ctrl', 'Cmd') : msg;
+}

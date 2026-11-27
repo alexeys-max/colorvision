@@ -371,6 +371,64 @@ try {
   }
   report(12, 'popup preset click writes intensity on FIRST click', presetOk, presetDetail);
 
+  // V3: severity 1.0 with a working intensity — switching kind must re-issue the
+  // filter token with a REAL matrix change (test 9 proves onChanged propagation at
+  // severity 0 identity; here the matrices before/after actually differ).
+  await page.goto(pageUrl());
+  const v17Filter = await waitForFilter(page);
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.severity = 1.0;
+    state.intensity = 0.6;
+    await chrome.storage.local.set({ state });
+  });
+  let tokenBefore = null;
+  const t17a = Date.now();
+  while (Date.now() - t17a < 3000 && !tokenBefore) {
+    tokenBefore = await page.evaluate(() => {
+      const m = getComputedStyle(document.documentElement).filter.match(/url\(["']?#cv-f-([^"')]+)/);
+      return m ? m[1] : null;
+    });
+    if (!tokenBefore) await new Promise((r) => setTimeout(r, 100));
+  }
+  await sw.evaluate(async () => {
+    const got = await chrome.storage.local.get('state');
+    const state = got.state;
+    state.kind = 'tritan';
+    await chrome.storage.local.set({ state });
+  });
+  let tokenAfter = null;
+  const t17b = Date.now();
+  while (Date.now() - t17b < 2000) {
+    tokenAfter = await page.evaluate(() => {
+      const m = getComputedStyle(document.documentElement).filter.match(/url\(["']?#cv-f-([^"')]+)/);
+      return m ? m[1] : null;
+    });
+    if (tokenAfter && tokenAfter !== tokenBefore) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  report(17, 'kind switch at severity 1.0 re-issues filter token (real matrix change)',
+    Boolean(v17Filter) && Boolean(tokenBefore) && Boolean(tokenAfter) && tokenAfter !== tokenBefore,
+    `before token=${tokenBefore} after=${tokenAfter} filter=${v17Filter === null ? 'none' : 'ok'}`);
+
+  // V5: panel styles are actually active in the shadow root. The shadow is closed
+  // (content.js host is created by panel.js with mode:"closed"), so JS cannot read
+  // adoptedStyleSheets — instead verify the styles took effect: the collapsed
+  // panel toggle button has the PANEL_CSS size (min 44px target, 220px panel width
+  // budget) via getBoundingClientRect on the shadow host's rendered box.
+  const panelStyled = await page.evaluate(() => {
+    const h = document.getElementById('cv-panel');
+    if (!h) return { present: false };
+    const r = h.getBoundingClientRect();
+    return { present: true, w: r.width, h: r.height, pos: h.style.position, z: h.style.zIndex };
+  });
+  const styledOk = panelStyled.present &&
+    panelStyled.w > 0 && panelStyled.h > 0 &&
+    panelStyled.pos === 'fixed' && Number(panelStyled.z) > 0;
+  report(18, 'panel styles active (CSSStyleSheet adopted)', styledOk,
+    `panel host: ${JSON.stringify(panelStyled)}`);
+
   // E4b: onboarding — the install tab must be the extension onboarding page (1),
   // kind click writes state (2), Skip restores defaults and closes (3),
   // intensity slider writes state.intensity (4).

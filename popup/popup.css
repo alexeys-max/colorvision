@@ -133,6 +133,15 @@ body.popup {
   gap: var(--cv-space-2);
 }
 
+/* Подсказка о хоткее: приглушённый текст, но не серый-«мертвый» — токен
+   --cv-color-text-muted (#3a3a55 на белом ≈ 10:1, в тёмной теме токен свой)
+   держит контраст ≥ 4.5:1 в обеих темах без отдельных правил под dark. */
+.popup__hint {
+  margin: var(--cv-space-2) 0 0;
+  font-size: calc(var(--cv-font-size) * 0.85);
+  color: var(--cv-color-text-muted);
+}
+
 /* Кнопка .popup__button удалена вместе с «Hide on this site»: в popup она не
    нужна (popup без permission tabs/activeTab не знает hostname вкладки — §2.3),
    кнопка живёт в панели (.panel__hide). */

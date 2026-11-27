@@ -60,6 +60,13 @@
     </div>
   </div>
 
+  <!-- Подсказка о хоткее: текст подставляет popup.js из i18n-ключа (не data-i18n),
+       потому что на mac JS заменяет токен Ctrl на Cmd (replace первого вхождения —
+       отдельный ключ на платформу не нужен: слово «Toggle» локали склоняют по-своему,
+       а замене подлежит только токен клавиши). Вывод через textContent — strict CSP
+       расширения запрещает innerHTML/инлайн-скрипты. -->
+  <p class="popup__hint" id="cv-hotkey-hint"></p>
+
   <script src="../i18n.js"></script>
   <!-- popup.js создаёт frontend-js на Э4a; отсутствие файла сейчас — норма -->
   <script src="popup.js"></script>

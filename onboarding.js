@@ -72,3 +72,10 @@ for (const preview of document.querySelectorAll('.onb__preview[data-sim]')) {
 chrome.storage.local.get('state', (got) => {
   reflect(sanitizeState(got ? got.state : null));
 });
+
+const hotkeyHint = document.getElementById('cv-onb-hotkey-hint');
+if (hotkeyHint) {
+  const msg = chrome.i18n.getMessage('cv_onb_hotkey_hint');
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  hotkeyHint.textContent = isMac ? msg.replace('Ctrl', 'Cmd') : msg;
+}

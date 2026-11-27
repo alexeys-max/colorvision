@@ -1,0 +1,34 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..', '..');
+const src = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
+
+test('background.js registers commands.onCommand listener', () => {
+  assert.ok(src.includes('chrome.commands.onCommand.addListener'), 'missing onCommand listener');
+});
+
+test('background.js handles toggle-color-correction', () => {
+  assert.ok(src.includes("'toggle-color-correction'"), 'command name missing');
+});
+
+test('background.js flips enabled and persists state', () => {
+  assert.ok(/enabled\s*=\s*!state\.enabled/.test(src), 'flip pattern missing');
+  assert.ok(src.includes('chrome.storage.local.set({ state })'), 'state write missing');
+  assert.ok(src.includes('chrome.storage.local.get('), 'state read missing');
+});
+
+test('background.js setAccessLevel rejections are caught', () => {
+  const calls = (src.match(/setAccessLevel/g) || []).length;
+  const catches = (src.match(/\.catch\(/g) || []).length;
+  assert.ok(calls >= 2, 'expected at least 2 setAccessLevel calls, got ' + calls);
+  assert.ok(catches >= calls, 'each setAccessLevel must have .catch(');
+});
+
+test('background.js has no network or messaging APIs', () => {
+  for (const bad of ['fetch(', 'XMLHttpRequest', 'sendMessage']) {
+    assert.ok(!src.includes(bad), 'forbidden API in background.js: ' + bad);
+  }
+});

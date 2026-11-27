@@ -155,6 +155,15 @@ body.onb {
   accent-color: var(--cv-color-accent);
 }
 
+/* Подсказка о хоткее: приглушённый текст через токен --cv-color-text-muted
+   (#3a3a55 на белом ≈ 10:1, в тёмной теме токен свой) — контраст ≥ 4.5:1
+   в обеих темах без отдельных правил под dark. */
+.onb__hint {
+  margin: 0 0 var(--cv-space-4);
+  font-size: calc(var(--cv-font-size) * 0.85);
+  color: var(--cv-color-text-muted);
+}
+
 /* Кнопки: Skip — вторичная (выход без выбора не должен быть заметнее Done), Done — акцентная */
 .onb__foot {
   display: flex;

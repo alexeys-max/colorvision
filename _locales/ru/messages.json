@@ -25,5 +25,7 @@
   "cv_onb_kind_tritan_desc": { "message": "Синий легко спутать с зелёным, жёлтый — с розовым." },
   "cv_onb_intensity_label": { "message": "Сила коррекции" },
   "cv_onb_skip": { "message": "Пропустить" },
-  "cv_onb_done": { "message": "Готово" }
+  "cv_onb_done": { "message": "Готово" },
+  "cv_popup_hotkey_hint": { "message": "Переключить коррекцию: Ctrl+Shift+U" },
+  "cv_onb_hotkey_hint": { "message": "Переключить можно также клавишами Ctrl+Shift+U" }
 }
