@@ -63,7 +63,7 @@ test('i18n contract: data-i18n keys exist in en and locales key sets match', () 
 
 test('no hardcoded UI strings in HTML (title and numeric presets allowed)', () => {
   const allow = ['<title>Color Vision</title>', '<title>Color Vision — panel</title>'];
-  for (const f of ['popup/popup.html', 'panel/panel.html']) {
+  for (const f of ['popup/popup.html', 'panel/panel.html', 'onboarding.html']) {
     const src = read(f);
     const body = src.replace(/<head>[\s\S]*?<\/head>/, '');
     for (const m of body.matchAll(/>([^<>]*)</g)) {

@@ -20,7 +20,7 @@ test('manifest core fields', () => {
 test('all manifest paths exist on disk', () => {
   const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const paths = Object.values(m.icons);
-  paths.push(m.action.default_popup, m.background.service_worker, ...m.content_scripts[0].js);
+  paths.push(m.action.default_popup, m.background.service_worker, ...m.content_scripts[0].js, 'onboarding.html');
   for (const locale of ['en', 'ru', 'de', 'fr']) paths.push(path.join('_locales', locale, 'messages.json'));
   for (const p of paths) {
     assert.ok(fs.existsSync(path.join(root, p)), `missing file: ${p}`);

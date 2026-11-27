@@ -1,0 +1,207 @@
+/*
+  Color Vision — страница онбординга (Э4b).
+  Токены — точная копия :root + тёмной темы из popup/popup.css: единая дизайн-система,
+  никакая величина не задаётся литералом вне блока токенов.
+  Страница — не popup (полноэкранная вкладка): центрированная колонка вместо фикс-ширины 300px.
+  Комментарии объясняют «почему», а не «что».
+*/
+
+:root {
+  /* Токены светлой темы (дефолт). Контраст ≥ 4.5:1 (WCAG AA) — расчёт в отчёте Э1 */
+  --cv-color-bg: #f4f5fb;
+  --cv-color-surface: #ffffff;
+  --cv-color-text: #1a1a2e;
+  --cv-color-text-muted: #3a3a55;
+  --cv-color-accent: #1d4ed8;
+  --cv-color-accent-text: #ffffff;
+  --cv-color-border: #c5c9dd;
+
+  /* Шкала отступов и радиусов — общий шаг с popup/панелью */
+  --cv-space-1: 4px;
+  --cv-space-2: 8px;
+  --cv-space-3: 12px;
+  --cv-space-4: 16px;
+  --cv-radius: 8px;
+
+  /* Системный шрифт — внешние шрифты запрещены ТЗ */
+  --cv-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --cv-font-size: 14px;      /* ≥ 14px по §5.4 плана */
+  --cv-target: 44px;         /* цель клика ≥ 44×44 (HIG) */
+
+  /* Колонка контента: три карточки в ряд на десктопе, перенос на узких экранах */
+  --cv-onb-width: 760px;
+  --cv-preview-h: 120px;     /* фикс-высота контейнера под инлайн-SVG превью (стилизуем контейнер, не SVG) */
+}
+
+/* Тёмная тема — переопределяются только токены, правила ниже о ней не знают */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cv-color-bg: #1d3557;
+    --cv-color-surface: #252a3d;
+    --cv-color-text: #f4f5fb;
+    --cv-color-text-muted: #cdd8fb;
+    --cv-color-accent: #9db8f0;
+    --cv-color-accent-text: #1d3557;
+    --cv-color-border: #4a5a7d;
+  }
+}
+
+body.onb {
+  max-width: var(--cv-onb-width);
+  margin: 0 auto;
+  padding: var(--cv-space-4);
+  background: var(--cv-color-bg);
+  color: var(--cv-color-text);
+  font: var(--cv-font-size)/1.4 var(--cv-font);
+}
+
+/* Все текстовые блоки: wrap + min-width:0 — длинные de/fr-строки переносятся, не обрезаются (§5.4) */
+.onb__head,
+.onb__cards,
+.onb__row,
+.onb__foot,
+.onb__card-text {
+  min-width: 0;
+}
+
+.onb__title {
+  margin: 0 0 var(--cv-space-2);
+  font-size: calc(var(--cv-font-size) * 1.5);
+  line-height: 1.2;
+}
+
+.onb__intro {
+  margin: 0 0 var(--cv-space-4);
+  color: var(--cv-color-text-muted);
+}
+
+/* Сетка карточек: три в ряд на широких, вертикальный стек на узких — раскладка переживает любые локали */
+.onb__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cv-space-3);
+  margin-bottom: var(--cv-space-4);
+}
+
+/* Карточка = label с радио: кликабельна целиком, клавиатура работает без кастомных обработчиков.
+   min-height перекрывает --cv-target с запасом (превью + две строки текста). */
+.onb__card {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cv-space-2);
+  padding: var(--cv-space-3);
+  min-width: 0;
+  border: 1px solid var(--cv-color-border);
+  border-radius: var(--cv-radius);
+  background: var(--cv-color-surface);
+  cursor: pointer;
+}
+
+.onb__card:hover {
+  border-color: var(--cv-color-accent);
+}
+
+.onb__card input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cv-color-accent);
+}
+
+/* Выделение выбранной карточки — ТОЛЬКО классом от JS (.onb__card--active):
+   :has() не гарантирован на minimum_chrome_version 102 (Chrome 105+), решение осознанное. */
+.onb__card--active {
+  border-color: var(--cv-color-accent);
+  background: var(--cv-color-surface);
+}
+
+/* Контейнер превью: фикс-высота под SVG с фильтром; сам SVG стилизует frontend-js */
+.onb__preview {
+  display: block;
+  height: var(--cv-preview-h);
+  border-radius: var(--cv-radius);
+  background: var(--cv-color-bg);
+  overflow: hidden;
+}
+
+/* Заголовок/описание карточки: две строки, перенос вместо обрезки */
+.onb__card-title {
+  display: block;
+  font-weight: 600;
+}
+
+.onb__card-desc {
+  display: block;
+  color: var(--cv-color-text-muted);
+}
+
+/* Ползунок на всю строку — длинная подпись не сжимает его */
+.onb__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cv-space-2);
+  margin-bottom: var(--cv-space-4);
+}
+
+.onb__label {
+  color: var(--cv-color-text);
+}
+
+.onb__range {
+  flex: 1 1 100%;
+  min-height: var(--cv-target);
+  accent-color: var(--cv-color-accent);
+}
+
+/* Кнопки: Skip — вторичная (выход без выбора не должен быть заметнее Done), Done — акцентная */
+.onb__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--cv-space-3);
+  border-top: 1px solid var(--cv-color-border);
+  padding-top: var(--cv-space-3);
+}
+
+.onb__button {
+  min-width: 120px;
+  min-height: var(--cv-target);
+  padding: 0 var(--cv-space-4);
+  border-radius: var(--cv-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.onb__button--secondary {
+  border: 1px solid var(--cv-color-border);
+  background: var(--cv-color-surface);
+  color: var(--cv-color-text);
+}
+
+.onb__button--secondary:hover {
+  border-color: var(--cv-color-accent);
+}
+
+.onb__button--primary {
+  border: 1px solid var(--cv-color-accent);
+  background: var(--cv-color-accent);
+  color: var(--cv-color-accent-text);
+}
+
+/* Видимый фокус для клавиатурной навигации (§5.4) */
+.onb__card input:focus-visible,
+.onb__range:focus-visible,
+.onb__button:focus-visible {
+  outline: 2px solid var(--cv-color-accent);
+  outline-offset: 2px;
+}
+
+/* Анимаций нет вовсе; правило фиксируем явно, чтобы будущие transition-правки его не потеряли */
+@media (prefers-reduced-motion: reduce) {
+  .onb * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

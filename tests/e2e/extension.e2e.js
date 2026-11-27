@@ -186,11 +186,9 @@ try {
     }).catch((e) => console.log('state seeding failed: ' + e.message.split('\n')[0]));
   }
 
-  // onInstalled opens a phantom chrome-error:// tab — close it, then use the real page
-  for (const p of ctx.pages()) {
-    if (p.url() !== 'about:blank') await p.close().catch(() => {});
-  }
-  const page = ctx.pages().find((p) => p.url() === 'about:blank') || await ctx.newPage();
+  // onInstalled opens the real onboarding tab (E4b) — leave it open for the
+  // onboarding block at the end; run the filter-mechanics checks on a fresh page.
+  const page = await ctx.newPage();
   await page.goto(pageUrl());
   const filterValue = await waitForFilter(page);
 
@@ -372,6 +370,83 @@ try {
     presetDetail = 'popup test failed: ' + e.message.split('\n')[0];
   }
   report(12, 'popup preset click writes intensity on FIRST click', presetOk, presetDetail);
+
+  // E4b: onboarding — the install tab must be the extension onboarding page (1),
+  // kind click writes state (2), Skip restores defaults and closes (3),
+  // intensity slider writes state.intensity (4).
+  const extOrigin = 'chrome-extension://' + sw.url().split('/')[2];
+  const onbPage = ctx.pages().find((p) => p.url().startsWith(extOrigin) && p.url().includes('onboarding.html'));
+  report(13, 'install opens onboarding.html', Boolean(onbPage),
+    'onboarding tab not found; pages: ' + ctx.pages().map((p) => p.url()).join(', '));
+
+  let kindOk = false;
+  let kindDetail = 'onboarding page unavailable';
+  if (onbPage) {
+    await onbPage.waitForSelector('#cv-onb-kind input[value]', { timeout: 5000 }).catch(() => {});
+    const previews = await onbPage.evaluate(() =>
+      [...document.querySelectorAll('.onb__preview[data-sim] svg filter feColorMatrix')].length);
+    const clicked = await onbPage.evaluate(() => {
+      const input = document.querySelector('#cv-onb-kind input[value="protan"]');
+      if (!input) return false;
+      input.click();
+      return true;
+    });
+    let storedKind = null;
+    const tK = Date.now();
+    while (Date.now() - tK < 2000 && storedKind !== 'protan') {
+      storedKind = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.kind);
+      if (storedKind !== 'protan') await new Promise((r) => setTimeout(r, 100));
+    }
+    kindOk = clicked && previews === 3 && storedKind === 'protan';
+    kindDetail = `clicked=${clicked} previews=${previews} storedKind=${storedKind}`;
+  }
+  report(14, 'card click writes kind, 3 sim previews rendered', kindOk, kindDetail);
+
+  let intensityOk = false;
+  let intensityDetail = 'onboarding page unavailable';
+  if (onbPage) {
+    const setVal = await onbPage.evaluate(() => {
+      const input = document.getElementById('cv-onb-intensity');
+      if (!input) return null;
+      input.value = '0.35';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return input.value;
+    });
+    let storedIntensity = null;
+    const tI = Date.now();
+    while (Date.now() - tI < 2000 && storedIntensity !== 0.35) {
+      storedIntensity = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.intensity);
+      if (storedIntensity !== 0.35) await new Promise((r) => setTimeout(r, 100));
+    }
+    intensityOk = setVal === '0.35' && storedIntensity === 0.35;
+    intensityDetail = `slider=${setVal} stored=${storedIntensity}`;
+  }
+  report(15, 'intensity slider writes state.intensity', intensityOk, intensityDetail);
+
+  let skipOk = false;
+  let skipDetail = 'onboarding page unavailable';
+  if (onbPage) {
+    const tabClosed = new Promise((resolve) => {
+      const check = async () => {
+        for (let i = 0; i < 50; i++) {
+          const stillThere = ctx.pages().some((p) => p === onbPage && !p.isClosed());
+          if (!stillThere) return resolve(true);
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        resolve(false);
+      };
+      check();
+    });
+    await onbPage.click('#cv-onb-skip');
+    const closed = await tabClosed;
+    const st = await sw.evaluate(async () => {
+      const s = (await chrome.storage.local.get('state')).state;
+      return { kind: s.kind, severity: s.severity, intensity: s.intensity };
+    });
+    skipOk = closed && st.kind === 'deutan' && st.severity === 1.0 && st.intensity === 0.6;
+    skipDetail = `closed=${closed} state=${JSON.stringify(st)}`;
+  }
+  report(16, 'Skip restores defaults (deutan/1.0/0.6) and closes the tab', skipOk, skipDetail);
 
   const swErrs = sw ? await readSwErrors(sw) : ['service worker was not loaded'];
   if (swErrs.length) failed++;

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!--
+  Color Vision — страница онбординга (Э4b, разметка).
+  Один экран: три карточки-радио с SVG-превью симуляции, ползунок Intensity, Skip/Done — итог ≤3 кликов (§5.3).
+  JS-логики здесь нет: превью заполнит frontend-js через filters.js (data-sim-контейнеры пустые),
+  обработчики и сохранение — в onboarding.js, который он же и подключит (сейчас файла нет — норма).
+  Все видимые строки — только через data-i18n (ключи уже есть во всех 4 локалях, новых не заводили):
+  регэкс-критерий «хардкод-строки» запрещает латиницу/кириллицу в текстовых узлах вне <title>.
+  Карточки — настоящие radio внутри label: клавиатура работает без кастомных обработчиков (§5.4).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Color Vision</title>
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body class="onb">
+
+  <!-- Заголовок и интро: формулировки только про восприятие, не про «тест/диагноз» (риск CWS R12) -->
+  <header class="onb__head">
+    <h1 class="onb__title" data-i18n="cv_onb_title"></h1>
+    <p class="onb__intro" data-i18n="cv_onb_intro"></p>
+  </header>
+
+  <!-- Выбор типа: радиогруппа из трёх карточек, порядок protan → deutan → tritan.
+       Превью — пустой контейнер data-sim; JS вставит туда инлайн-SVG с симуляционной матрицей.
+       Выбранная карточка выделяется JS-классом .onb__card--active (:has недоступен на Chrome 102). -->
+  <!-- aria-label не ставим: ключа cv_onb_kind в локалях нет, а подписи карточек читаются скринридером из label -->
+  <div class="onb__cards" id="cv-onb-kind" role="radiogroup">
+    <label class="onb__card" for="cv-onb-kind-protan">
+      <input type="radio" name="onb-kind" value="protan" id="cv-onb-kind-protan">
+      <span class="onb__preview" data-sim="protan" aria-hidden="true"></span>
+      <span class="onb__card-text">
+        <span class="onb__card-title" data-i18n="cv_onb_kind_protan_title"></span>
+        <span class="onb__card-desc" data-i18n="cv_onb_kind_protan_desc"></span>
+      </span>
+    </label>
+    <label class="onb__card" for="cv-onb-kind-deutan">
+      <input type="radio" name="onb-kind" value="deutan" id="cv-onb-kind-deutan" checked>
+      <span class="onb__preview" data-sim="deutan" aria-hidden="true"></span>
+      <span class="onb__card-text">
+        <span class="onb__card-title" data-i18n="cv_onb_kind_deutan_title"></span>
+        <span class="onb__card-desc" data-i18n="cv_onb_kind_deutan_desc"></span>
+      </span>
+    </label>
+    <label class="onb__card" for="cv-onb-kind-tritan">
+      <input type="radio" name="onb-kind" value="tritan" id="cv-onb-kind-tritan">
+      <span class="onb__preview" data-sim="tritan" aria-hidden="true"></span>
+      <span class="onb__card-text">
+        <span class="onb__card-title" data-i18n="cv_onb_kind_tritan_title"></span>
+        <span class="onb__card-desc" data-i18n="cv_onb_kind_tritan_desc"></span>
+      </span>
+    </label>
+  </div>
+
+  <!-- Intensity: сила коррекции; дефолт 0.6 — тот же, что в popup и в Skip-дефолте (§5.3) -->
+  <div class="onb__row">
+    <label class="onb__label" for="cv-onb-intensity" data-i18n="cv_onb_intensity_label"></label>
+    <input type="range" id="cv-onb-intensity" class="onb__range" min="0" max="1" step="0.05" value="0.6">
+  </div>
+
+  <!-- Skip: сохраняет дефолт и закрывает — онбординг не барьер; Done: сохранить выбор и закрыть -->
+  <footer class="onb__foot">
+    <button type="button" class="onb__button onb__button--secondary" id="cv-onb-skip"
+            data-i18n="cv_onb_skip"></button>
+    <button type="button" class="onb__button onb__button--primary" id="cv-onb-done"
+            data-i18n="cv_onb_done"></button>
+  </footer>
+
+  <script src="filters.js"></script>
+  <script src="i18n.js"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

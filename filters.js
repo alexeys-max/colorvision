@@ -130,11 +130,11 @@ CV.getCorrectionMatrix = function (kind, severity, intensity) {
   return lerpMat(d, identity, i);
 };
 
-CV.buildFilterSvg = function (kind, severity, intensity) {
+function buildSvgWithMatrix(matrix) {
   const token = Math.random().toString(36).slice(2, 10);
   const decode = CV.formatTable(CV.buildDecodeTable());
   const encode = CV.formatTable(CV.buildEncodeTable());
-  const d = CV.getCorrectionMatrix(kind, severity, intensity) || [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const d = matrix;
   const values = [d[0], d[1], d[2], 0, 0, d[3], d[4], d[5], 0, 0, d[6], d[7], d[8], 0, 0, 0, 0, 0, 1, 0]
     .map((v) => v.toFixed(7)).join(' ');
   return (
@@ -154,6 +154,15 @@ CV.buildFilterSvg = function (kind, severity, intensity) {
     '</filter>' +
     '</svg>'
   );
+}
+
+CV.buildFilterSvg = function (kind, severity, intensity) {
+  return buildSvgWithMatrix(CV.getCorrectionMatrix(kind, severity, intensity) || [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+};
+
+CV.buildSimSvg = function (kind) {
+  const m = CV.getSimMatrix(kind, 1.0);
+  return m ? buildSvgWithMatrix(m) : null;
 };
 
 globalThis.CV = CV;

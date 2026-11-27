@@ -27,6 +27,13 @@ listing when it appears.
 
 ## What's new
 
+### v0.6.0 (2026-11-27) — onboarding
+
+After install the extension opens a one-screen welcome page: pick the deficiency type
+from three simulated preview cards (rendered with the same daltonization engine),
+set correction strength, done in three clicks. Skip restores the default (deuteranopia,
+full severity, 60 % strength) — everything remains adjustable in the popup later.
+
 ### v0.5.0 (2026-11-27) — settings UI
 
 Popup configurator (enable, deficiency type, severity, strength with 30/60/100 % presets)
