@@ -10,7 +10,7 @@
   "cv_popup_kind_tritan": { "message": "Tritanopia", "description": "Popup: tritanopia option" },
   "cv_popup_severity_label": { "message": "Severity", "description": "Popup: label for the severity slider" },
   "cv_popup_intensity_label": { "message": "Correction strength", "description": "Popup: label for the correction strength slider" },
-  "cv_popup_hide_site": { "message": "Hide on this site", "description": "Popup: button to disable correction on the current site" },
+  "cv_panel_disable_site": { "message": "Disable on this site", "description": "Panel: button to disable correction on the current site" },
   "cv_panel_toggle_collapse": { "message": "Collapse panel", "description": "Panel: button title to collapse the panel" },
   "cv_panel_toggle_expand": { "message": "Expand panel", "description": "Panel: button title to expand the panel" },
   "cv_panel_enabled_label": { "message": "On", "description": "Panel: label of the on/off toggle" },
@@ -27,5 +27,8 @@
   "cv_onb_skip": { "message": "Skip", "description": "Onboarding: skip button" },
   "cv_onb_done": { "message": "Done", "description": "Onboarding: finish button" },
   "cv_popup_hotkey_hint": { "message": "Turn correction on or off: Ctrl+Shift+U", "description": "Popup: hint showing the toggle keyboard shortcut" },
-  "cv_onb_hotkey_hint": { "message": "You can also turn correction on or off with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" }
+  "cv_onb_hotkey_hint": { "message": "You can also turn correction on or off with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" },
+  "cv_popup_disabled_heading": { "message": "Correction is off on these sites", "description": "Popup: heading of the disabled-sites list" },
+  "cv_popup_reenable": { "message": "Enable", "description": "Popup: per-site button to re-enable correction" },
+  "cv_onb_settings_hint": { "message": "Settings: right-click the toolbar icon and choose Options.", "description": "Onboarding: hint where to find settings" }
 }

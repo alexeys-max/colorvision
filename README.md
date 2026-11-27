@@ -33,6 +33,16 @@ truth); a pull request adding a locale is the easiest contribution.
 
 ## What's new
 
+### v0.8.2 (2026-11-27) — usability fixes from first-user feedback
+
+Panel toggle button now labels the action it performs (expanded panel shows
+"Collapse panel", collapsed shows "Expand panel" — the labels were swapped).
+"Hide on this site" renamed to "Disable on this site" to match what it actually does
+(it turns off both the correction and the panel for that site), and the settings page
+gained a "Correction is off on these sites" list with an Enable button per site —
+the way back after disabling. Onboarding hints where settings live (right-click the
+toolbar icon). Russian store description reworded.
+
 ### v0.8.0 (2026-11-27) — toolbar click toggles
 
 Clicking the toolbar icon turns correction on or off; the icon turns gray while it is
@@ -59,7 +69,7 @@ full severity, 60 % strength) — everything remains adjustable in the popup lat
 ### v0.5.0 (2026-11-27) — settings UI
 
 Popup configurator (enable, deficiency type, severity, strength with 30/60/100 % presets)
-and a draggable in-page panel (collapsed by default, per-page "Hide on this site").
+and a draggable in-page panel (collapsed by default, per-page site override).
 Interface localized in English, Russian, German and French.
 
 ### v0.4.0 (2026-11-27) — color correction math

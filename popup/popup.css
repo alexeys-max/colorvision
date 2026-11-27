@@ -162,12 +162,52 @@ body.popup {
   border-color: var(--cv-color-accent);
 }
 
+/* Отключённые сайты: подзаголовок — приглушённый, как hint; строки — те же
+   flex-ряды, что у радио, кнопка «Включить» — стиль пресета (единый вид кнопок) */
+.popup__disabled[hidden] {
+  display: none; /* hidden-атрибут сильнее default section display */
+}
+
+.popup__subhead {
+  margin: var(--cv-space-3) 0 0;
+  font-size: calc(var(--cv-font-size) * 0.85);
+  font-weight: 600;
+  color: var(--cv-color-text-muted);
+}
+
+.popup__disabled-list {
+  list-style: none;
+  margin: var(--cv-space-1) 0 0;
+  padding: 0;
+}
+
+.popup__disabled-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cv-space-2);
+  min-height: var(--cv-target);
+  min-width: 0;
+}
+
+.popup__disabled-host {
+  overflow: hidden;            /* длинный hostname — обрезка с многоточием, не перенос */
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popup__disabled-row .popup__preset {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
 /* Видимый фокус для всей клавиатурной навигации */
 .popup__checkbox:focus-visible,
 .popup__radio input:focus-visible + span,
 .popup__radio input:focus-visible,
 .popup__range:focus-visible,
-.popup__preset:focus-visible {
+.popup__preset:focus-visible,
+.popup__disabled-row .popup__preset:focus-visible {
   outline: 2px solid var(--cv-color-accent);
   outline-offset: 2px;
 }

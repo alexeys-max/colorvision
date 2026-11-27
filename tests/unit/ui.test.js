@@ -20,6 +20,8 @@ const idContract = [
   { id: 'cv-severity', files: ['popup/popup.html', 'popup/popup.js'] },
   { id: 'cv-intensity', files: ['popup/popup.html', 'popup/popup.js'] },
   { id: 'cv-intensity-preset', files: ['popup/popup.html', 'popup/popup.js'] },
+  { id: 'cv-disabled-sites', files: ['popup/popup.html', 'popup/popup.js'] },
+  { id: 'cv-disabled-list', files: ['popup/popup.html', 'popup/popup.js'] },
   { id: 'cv-hide-site', files: ['panel/panel.html', 'panel/panel.js'] },
   { id: 'cv-panel', files: ['panel/panel.html', 'panel/panel.js'] },
   { id: 'cv-panel-toggle', files: ['panel/panel.html', 'panel/panel.js'] },
@@ -44,7 +46,7 @@ test('i18n contract: data-i18n keys exist in en and locales key sets match', () 
   const keys = {};
   for (const l of locales) keys[l] = new Set(Object.keys(JSON.parse(read(path.join('_locales', l, 'messages.json')))));
   const used = new Set();
-  for (const f of ['popup/popup.html', 'panel/panel.html']) {
+  for (const f of ['popup/popup.html', 'panel/panel.html', 'onboarding.html']) {
     for (const m of read(f).matchAll(/data-i18n(?:-placeholder|-title|-aria-label)?="([^"]+)"/g)) used.add(m[1]);
   }
   for (const key of used) {

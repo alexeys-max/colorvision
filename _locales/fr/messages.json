@@ -10,7 +10,7 @@
   "cv_popup_kind_tritan": { "message": "Tritanopie" },
   "cv_popup_severity_label": { "message": "Sévérité" },
   "cv_popup_intensity_label": { "message": "Intensité de correction" },
-  "cv_popup_hide_site": { "message": "Masquer sur ce site" },
+  "cv_panel_disable_site": { "message": "Désactiver sur ce site" },
   "cv_panel_toggle_collapse": { "message": "Réduire le panneau" },
   "cv_panel_toggle_expand": { "message": "Développer le panneau" },
   "cv_panel_enabled_label": { "message": "Activé" },
@@ -27,5 +27,8 @@
   "cv_onb_skip": { "message": "Passer" },
   "cv_onb_done": { "message": "Terminé" },
   "cv_popup_hotkey_hint": { "message": "Activer ou désactiver la correction : Ctrl+Maj+U" },
-  "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi activer ou désactiver la correction avec Ctrl+Maj+U" }
+  "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi activer ou désactiver la correction avec Ctrl+Maj+U" },
+  "cv_popup_disabled_heading": { "message": "Correction désactivée sur ces sites" },
+  "cv_popup_reenable": { "message": "Activer" },
+  "cv_onb_settings_hint": { "message": "Paramètres : clic droit sur l’icône puis « Options »." }
 }

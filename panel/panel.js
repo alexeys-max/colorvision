@@ -114,7 +114,7 @@ const PANEL_CSS = `/*
   border-color: var(--cv-color-accent);
 }
 
-/* «Hide on this site» — вторичная кнопка (не акцентная), переезжала из popup */
+/* «Disable on this site» — вторичная кнопка (не акцентная), переезжала из popup */
 .panel__hide {
   box-sizing: border-box;
   min-height: var(--cv-target);
@@ -282,7 +282,10 @@ toggle.type = "button";
 toggle.id = "cv-panel-toggle";
 toggle.setAttribute("aria-expanded", "false");
 toggle.setAttribute("aria-controls", "cv-panel-body");
-toggle.append(el("span", "", chrome.i18n.getMessage("cv_panel_toggle_collapse")));
+/* Подпись toggle = ДЕЙСТВИЕ при клике: панель стартует свёрнутой, поэтому
+   начальный текст — expand-ключ (клик развернёт). Инверсия тернарника ниже —
+   та же конвенция (фидбек оператора v0.8.2: подписи были перепутаны). */
+toggle.append(el("span", "", chrome.i18n.getMessage("cv_panel_toggle_expand")));
 
 const body = el("div", "panel__body");
 body.id = "cv-panel-body";
@@ -307,7 +310,7 @@ for (const k of KINDS) {
 }
 kindLabel.append(kind);
 
-const hide = el("button", "panel__hide", chrome.i18n.getMessage("cv_popup_hide_site"));
+const hide = el("button", "panel__hide", chrome.i18n.getMessage("cv_panel_disable_site"));
 hide.type = "button";
 hide.id = "cv-hide-site";
 
@@ -368,7 +371,7 @@ toggle.addEventListener("pointerup", () => {
   } else {
     const collapsed = box.classList.toggle("panel--collapsed");
     toggle.setAttribute("aria-expanded", String(!collapsed));
-    toggle.firstChild.textContent = chrome.i18n.getMessage(collapsed ? "cv_panel_toggle_collapse" : "cv_panel_toggle_expand");
+    toggle.firstChild.textContent = chrome.i18n.getMessage(collapsed ? "cv_panel_toggle_expand" : "cv_panel_toggle_collapse");
   }
 });
 

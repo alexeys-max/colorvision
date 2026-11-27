@@ -1,7 +1,7 @@
 {
   "extName": { "message": "Color Vision" },
   "extShortName": { "message": "Color Vision" },
-  "extDescription": { "message": "Корректор цветов для нарушений цветовосприятия. Работает локально — данные не покидают браузер." },
+  "extDescription": { "message": "Корректор цвета при нарушении цветовосприятия. Работает локально — данные не покидают браузер." },
   "cmdToggle": { "message": "Включить или выключить цветокоррекцию" },
   "cv_popup_enabled_label": { "message": "Включить цветокоррекцию" },
   "cv_popup_kind_label": { "message": "Тип нарушения" },
@@ -10,7 +10,7 @@
   "cv_popup_kind_tritan": { "message": "Тританопия" },
   "cv_popup_severity_label": { "message": "Выраженность" },
   "cv_popup_intensity_label": { "message": "Сила коррекции" },
-  "cv_popup_hide_site": { "message": "Скрыть на этом сайте" },
+  "cv_panel_disable_site": { "message": "Отключить на этом сайте" },
   "cv_panel_toggle_collapse": { "message": "Свернуть панель" },
   "cv_panel_toggle_expand": { "message": "Развернуть панель" },
   "cv_panel_enabled_label": { "message": "Вкл" },
@@ -27,5 +27,8 @@
   "cv_onb_skip": { "message": "Пропустить" },
   "cv_onb_done": { "message": "Готово" },
   "cv_popup_hotkey_hint": { "message": "Включить или выключить коррекцию: Ctrl+Shift+U" },
-  "cv_onb_hotkey_hint": { "message": "Включить или выключить коррекцию можно также клавишами Ctrl+Shift+U" }
+  "cv_onb_hotkey_hint": { "message": "Включить или выключить коррекцию можно также клавишами Ctrl+Shift+U" },
+  "cv_popup_disabled_heading": { "message": "Коррекция отключена на сайтах" },
+  "cv_popup_reenable": { "message": "Включить" },
+  "cv_onb_settings_hint": { "message": "Настройки: правый клик по значку расширения — «Параметры»." }
 }

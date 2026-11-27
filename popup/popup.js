@@ -38,7 +38,9 @@ function updateState(mutate) {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.state) return;
-  reflect(sanitizeState(changes.state.newValue));
+  const state = sanitizeState(changes.state.newValue);
+  reflect(state);
+  renderDisabledSites(state);
 });
 
 enabledInput.addEventListener('change', (e) => {
@@ -79,3 +81,45 @@ if (hotkeyHint) {
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   hotkeyHint.textContent = isMac ? msg.replace('Ctrl', 'Cmd') : msg;
 }
+
+/* Отключённые сайты: renderDisabledSites читает state.siteOverrides, секция
+   скрыта при пустом списке. Кнопка «Включить» удаляет override → storage.onChanged
+   мгновенно возвращает фильтр и панель на сайте. Hostname в dataset — из ключей
+   объекта (санитизация не нужна: hostname хранится как собственный ключ, в DOM
+   попадает только через textContent/createElement). */
+const disabledSection = document.getElementById('cv-disabled-sites');
+const disabledList = document.getElementById('cv-disabled-list');
+
+function renderDisabledSites(state) {
+  const hosts = Object.keys(state.siteOverrides)
+    .filter((h) => state.siteOverrides[h] && state.siteOverrides[h].enabled === false)
+    .sort();
+  disabledSection.hidden = hosts.length === 0;
+  disabledList.textContent = '';
+  for (const host of hosts) {
+    const li = document.createElement('li');
+    li.className = 'popup__disabled-row';
+    const name = document.createElement('span');
+    name.className = 'popup__disabled-host';
+    name.textContent = host;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'popup__preset';
+    btn.dataset.host = host;
+    btn.textContent = chrome.i18n.getMessage('cv_popup_reenable');
+    li.append(name, btn);
+    disabledList.append(li);
+  }
+}
+
+disabledList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.popup__preset');
+  if (!btn) return;
+  const host = btn.dataset.host;
+  updateState((s) => { delete s.siteOverrides[host]; });
+});
+
+chrome.storage.local.get('state', (got) => {
+  const state = sanitizeState(got ? got.state : null);
+  renderDisabledSites(state);
+});

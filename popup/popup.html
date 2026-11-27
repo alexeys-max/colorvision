@@ -69,6 +69,15 @@
        расширения запрещает innerHTML/инлайн-скрипты. -->
   <p class="popup__hint" id="cv-hotkey-hint"></p>
 
+  <!-- Отключённые сайты (siteOverrides): путь возврата для «Отключить на этом сайте»
+       из панели. Секция скрыта, пока список пуст; строки рендерит popup.js
+       (hostname + кнопка «Включить»), запись живёт в storage.local → applyDecision
+       и панель на сайте оживают мгновенно через storage.onChanged. -->
+  <section class="popup__disabled" id="cv-disabled-sites" hidden>
+    <h2 class="popup__subhead" data-i18n="cv_popup_disabled_heading"></h2>
+    <ul class="popup__disabled-list" id="cv-disabled-list"></ul>
+  </section>
+
   <script src="../i18n.js"></script>
   <!-- popup.js создаёт frontend-js на Э4a; отсутствие файла сейчас — норма -->
   <script src="popup.js"></script>
