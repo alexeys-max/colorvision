@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Color Vision — Privacy Policy (страница для store-листинга Chrome Web Store).
+  Хостинг: GitHub Pages (alexeys-max.github.io/colorvision/privacy.html); в форме CWS
+  «Privacy policy» указывается именно этот URL. Домена у проекта нет — когда появится
+  страница на aktivbruecke.de ([CV-1] в BACKLOG), URL в листинге переключается на неё.
+  Важная дисциплина содержания: каждое заявление здесь подтверждается кодом — у расширения
+  вообще нет сетевого кода (permissions: только storage), поэтому все категории = Not collected.
+  При добавлении в расширение любых внешних запросов эту страницу нужно править ПЕРВЫМ делом.
+  Стили инлайн: страница живёт отдельно от остальных страниц репо, внешних зависимостей нет
+  (никаких <link> на css — сам файл тоже «no external requests»).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Color Vision</title>
+  <style>
+    /* Минимальная типографика без бренд-системы: страница одна, не растёт */
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+           max-width: 46rem; margin: 2rem auto; padding: 0 1.25rem; line-height: 1.6; color: #1a1a1a; }
+    h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ccc; padding: 0.45rem 0.7rem; text-align: left; }
+    th { background: #f4f4f4; }
+    .meta { color: #555; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Color Vision — browser extension · Last updated: November 27, 2026</p>
+
+  <p><strong>Color Vision collects no data. Nothing about you or the pages you visit ever
+  leaves your browser.</strong> This is a hard design constraint of the code itself, not a
+  policy promise: the extension contains no network code at all. There are
+  <strong>no servers, no analytics, no telemetry</strong> — and no accounts to log into.</p>
+
+  <h2>What the extension does</h2>
+  <p>Color Vision adjusts how web pages are displayed so that colors become distinguishable
+  for people with color vision deficiency (color blindness). All processing happens locally,
+  inside your browser, on the page you have it enabled on. The extension works only while
+  its color correction is turned on.</p>
+
+  <h2>Data the Chrome Web Store asks about</h2>
+  <p>The Chrome Web Store developer dashboard requires disclosure for each category of data
+  that an extension might collect. For Color Vision, every category is answered
+  &ldquo;Not collected&rdquo;:</p>
+
+  <table>
+    <tr><th>Data category</th><th>Collected?</th></tr>
+    <tr><td>Personally identifiable information</td><td>Not collected</td></tr>
+    <tr><td>Health information</td><td>Not collected</td></tr>
+    <tr><td>Financial and payment information</td><td>Not collected</td></tr>
+    <tr><td>Authentication information</td><td>Not collected</td></tr>
+    <tr><td>Personal communications</td><td>Not collected</td></tr>
+    <tr><td>Location</td><td>Not collected</td></tr>
+    <tr><td>Web history</td><td>Not collected</td></tr>
+    <tr><td>User activity</td><td>Not collected</td></tr>
+    <tr><td>Website content</td><td>Not collected</td></tr>
+  </table>
+
+  <h2>What is stored on your computer</h2>
+  <p>The extension saves your settings (chosen deficiency type, correction strength, and
+  per-site on/off choices) in your browser's local storage using the standard
+  <code>chrome.storage</code> API. This storage stays on your device and is never synced to,
+  or read by, any server. You can remove it at any time by uninstalling the extension.</p>
+
+  <h2>No third parties</h2>
+  <p>The extension does not share, sell, or transfer data with anyone, because it does not
+  collect any. It makes no requests to third-party services, loads no remote scripts or
+  fonts, and embeds no tracking.</p>
+
+  <h2>Permissions</h2>
+  <p><strong>Read and change all your data on all websites</strong> — this broad-sounding
+  permission is required solely to apply the color-correction filter to the web pages you
+  visit. The extension does not read, record, or transmit page content; the permission is
+  the technical mechanism for changing how a page renders, nothing more.</p>
+  <p><strong>Storage</strong> — keeps your settings on your own device, as described above.</p>
+
+  <h2>Open source</h2>
+  <p>Color Vision is open source (MIT license). You can verify every privacy claim on this
+  page by reading the code at
+  <a href="https://github.com/alexeys-max/colorvision">github.com/alexeys-max/colorvision</a> —
+  there is no network code to find.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: open an issue at
+  <a href="https://github.com/alexeys-max/colorvision/issues">the project's issue tracker</a>.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If the extension ever gains a feature that would change anything above, this page will
+  be updated before that version ships, with the date at the top changed accordingly.</p>
+</body>
+</html>
