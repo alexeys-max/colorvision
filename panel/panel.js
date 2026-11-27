@@ -249,10 +249,12 @@ function updateState(mutate) {
   });
 }
 
-if (!document.documentElement || document.getElementById("cv-panel")) return;
+const HOST_ID = "cv-panel";
+
+if (!document.documentElement || document.getElementById(HOST_ID)) return;
 
 const host = document.createElement("div");
-host.id = "cv-panel";
+host.id = HOST_ID;
 host.style.display = "none";
 host.style.position = "fixed";
 host.style.zIndex = "2147483647";
@@ -280,7 +282,6 @@ const body = el("div", "panel__body");
 body.id = "cv-panel-body";
 
 const switchLabel = el("label", "panel__row panel__switch");
-switchLabel.setAttribute("for", "cv-panel-enabled");
 const enabled = document.createElement("input");
 enabled.type = "checkbox";
 enabled.id = "cv-panel-enabled";
@@ -288,7 +289,6 @@ enabled.className = "panel__checkbox";
 switchLabel.append(enabled, el("span", "panel__label", chrome.i18n.getMessage("cv_panel_enabled_label")));
 
 const kindLabel = el("label", "panel__row panel__select-wrap");
-kindLabel.setAttribute("for", "cv-panel-kind");
 kindLabel.append(el("span", "panel__label", chrome.i18n.getMessage("cv_panel_kind_label")));
 const kind = document.createElement("select");
 kind.id = "cv-panel-kind";

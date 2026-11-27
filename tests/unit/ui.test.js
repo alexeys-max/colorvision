@@ -31,13 +31,10 @@ test('DOM-id contract: each id appears exactly once per file', () => {
   for (const { id, files } of idContract) {
     for (const f of files) {
       const src = read(f);
-      const n = countOccurrences(src, id);
-      const ids = f.endsWith('.js')
+      const n = f.endsWith('.js')
         ? countOccurrences(src, "'" + id + "'") + countOccurrences(src, '"' + id + '"')
         : countOccurrences(src, `id="${id}"`);
-      const refs = f.endsWith('.js') ? ids : null;
-      void refs;
-      assert.ok(ids >= 1, `id ${id} not referenced in ${f}`);
+      assert.ok(n === 1, `id ${id} expected exactly once in ${f}, got ${n}`);
     }
   }
 });

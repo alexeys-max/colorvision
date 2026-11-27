@@ -60,11 +60,9 @@ intensityInput.addEventListener('input', (e) => {
 presetGroup.addEventListener('click', (e) => {
   const el = e.target.closest('.popup__preset');
   if (!el) return;
-  el.addEventListener('click', (e) => {
-    const v = parseFloat(e.currentTarget.dataset.preset);
-    updateState((s) => { s.intensity = v; });
-    intensityInput.value = String(v);
-  });
+  const v = parseFloat(el.dataset.preset);
+  updateState((s) => { s.intensity = v; });
+  intensityInput.value = String(v);
 });
 
 chrome.storage.local.get('state', (got) => {

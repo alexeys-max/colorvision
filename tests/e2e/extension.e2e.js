@@ -349,6 +349,30 @@ try {
   report(11, 'siteOverrides hides panel, removing override restores it', hidden && shown,
     `hidden=${hidden} restored=${shown}`);
 
+  // E4a: real popup interaction — click a strength preset, read back state.
+  // Covers the actual popup UI path (test 9 writes state from the SW, bypassing popup).
+  let presetOk = false;
+  let presetDetail = 'popup page not found';
+  try {
+    const popupPage = await ctx.newPage();
+    await popupPage.goto('chrome-extension://' + sw.url().split('/')[2] + '/popup/popup.html');
+    await popupPage.waitForSelector('#cv-intensity-preset .popup__preset');
+    const before = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.intensity);
+    await popupPage.click('.popup__preset[data-preset="0.3"]');
+    await popupPage.waitForFunction(async (v) => {
+      const st = (await chrome.storage.local.get('state')).state;
+      return st && st.intensity === v;
+    }, 0.3, { timeout: 3000 }).catch(() => {});
+    const after = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.intensity);
+    const sliderVal = await popupPage.$eval('#cv-intensity', (el) => el.value);
+    presetOk = before !== 0.3 && after === 0.3 && sliderVal === '0.3';
+    presetDetail = `before=${before} after=${after} slider=${sliderVal}`;
+    await popupPage.close();
+  } catch (e) {
+    presetDetail = 'popup test failed: ' + e.message.split('\n')[0];
+  }
+  report(12, 'popup preset click writes intensity on FIRST click', presetOk, presetDetail);
+
   const swErrs = sw ? await readSwErrors(sw) : ['service worker was not loaded'];
   if (swErrs.length) failed++;
   console.log('SW errors collected over the run: ' + (swErrs.length ? swErrs.join('; ') : 'none'));

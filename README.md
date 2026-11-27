@@ -32,6 +32,7 @@ listing when it appears.
 Popup configurator (enable, deficiency type, severity, strength with 30/60/100 % presets)
 and a draggable in-page panel (collapsed by default, per-page "Hide on this site").
 Interface localized in English, Russian, German and French.
+
 ### v0.4.0 (2026-11-27) — color correction math
 
 Real daltonization replaces the placeholder filter: the canonical Fidaner 2005 procedure
