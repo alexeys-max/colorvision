@@ -2,7 +2,7 @@
   "extName": { "message": "Color Vision", "description": "Extension name" },
   "extShortName": { "message": "Color Vision", "description": "Short extension name" },
   "extDescription": { "message": "Color correction filter for color vision deficiency. Works locally — nothing leaves your browser.", "description": "Extension description" },
-  "cmdToggle": { "message": "Toggle color correction", "description": "Keyboard command to toggle color correction" },
+  "cmdToggle": { "message": "Turn color correction on or off", "description": "Keyboard command to toggle color correction" },
   "cv_popup_enabled_label": { "message": "Enable color correction", "description": "Popup: main on/off checkbox label" },
   "cv_popup_kind_label": { "message": "Deficiency type", "description": "Popup: label for the CVD type selector" },
   "cv_popup_kind_protan": { "message": "Protanopia", "description": "Popup: protanopia option" },
@@ -26,6 +26,6 @@
   "cv_onb_intensity_label": { "message": "Correction strength", "description": "Onboarding: label for the correction strength slider" },
   "cv_onb_skip": { "message": "Skip", "description": "Onboarding: skip button" },
   "cv_onb_done": { "message": "Done", "description": "Onboarding: finish button" },
-  "cv_popup_hotkey_hint": { "message": "Toggle correction: Ctrl+Shift+U", "description": "Popup: hint showing the toggle keyboard shortcut" },
-  "cv_onb_hotkey_hint": { "message": "You can also toggle with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" }
+  "cv_popup_hotkey_hint": { "message": "Turn correction on or off: Ctrl+Shift+U", "description": "Popup: hint showing the toggle keyboard shortcut" },
+  "cv_onb_hotkey_hint": { "message": "You can also turn correction on or off with Ctrl+Shift+U", "description": "Onboarding: hint showing the toggle keyboard shortcut" }
 }

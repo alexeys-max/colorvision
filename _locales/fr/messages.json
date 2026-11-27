@@ -26,6 +26,6 @@
   "cv_onb_intensity_label": { "message": "Intensité de correction" },
   "cv_onb_skip": { "message": "Passer" },
   "cv_onb_done": { "message": "Terminé" },
-  "cv_popup_hotkey_hint": { "message": "Basculer la correction : Ctrl+Maj+U" },
-  "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi basculer avec Ctrl+Maj+U" }
+  "cv_popup_hotkey_hint": { "message": "Activer ou désactiver la correction : Ctrl+Maj+U" },
+  "cv_onb_hotkey_hint": { "message": "Vous pouvez aussi activer ou désactiver la correction avec Ctrl+Maj+U" }
 }

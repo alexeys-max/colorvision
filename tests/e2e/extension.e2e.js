@@ -438,6 +438,23 @@ try {
   report(18, 'panel host rendered and fixed-positioned (shadow DOM closed, styles via CSSOM)', styledOk,
     `panel host: ${JSON.stringify(panelStyled)}`);
 
+  // Bug C regression: a "fighting" site overwriting the filter must not exhaust a
+  // lifetime repair cap — the rate-limited repair recovers on every write.
+  await page.goto(pageUrl());
+  await waitForFilter(page);
+  let repaired = 0;
+  for (let i = 0; i < 5; i++) {
+    await page.evaluate(() => { document.documentElement.style.filter = 'invert(1)'; });
+    const t19 = Date.now();
+    while (Date.now() - t19 < 1500) {
+      const f = await page.evaluate(() => getComputedStyle(document.documentElement).filter);
+      if (/url\(["']?#cv-f-/.test(f)) { repaired++; break; }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  }
+  report(19, 'filter survives repeated foreign style writes (rate-limited repair)', repaired === 5,
+    `repairs recovered ${repaired}/5`);
+
   // E4b: onboarding — the install tab must be the extension onboarding page (1),
   // kind click writes state (2), Skip restores defaults and closes (3),
   // intensity slider writes state.intensity (4).
@@ -452,6 +469,9 @@ try {
     await onbPage.waitForSelector('#cv-onb-kind input[value]', { timeout: 5000 }).catch(() => {});
     const previews = await onbPage.evaluate(() =>
       [...document.querySelectorAll('.onb__preview[data-sim] svg filter feColorMatrix')].length);
+    const filled = await onbPage.evaluate(() =>
+      [...document.querySelectorAll('.onb__preview[data-sim]')].map((p) =>
+        p.querySelectorAll('svg [fill]').length));
     const clicked = await onbPage.evaluate(() => {
       const input = document.querySelector('#cv-onb-kind input[value="protan"]');
       if (!input) return false;
@@ -464,8 +484,8 @@ try {
       storedKind = await sw.evaluate(async () => (await chrome.storage.local.get('state')).state.kind);
       if (storedKind !== 'protan') await new Promise((r) => setTimeout(r, 100));
     }
-    kindOk = clicked && previews === 3 && storedKind === 'protan';
-    kindDetail = `clicked=${clicked} previews=${previews} storedKind=${storedKind}`;
+    kindOk = clicked && previews === 3 && storedKind === 'protan' && filled.length === 3 && filled.every((n) => n >= 10);
+    kindDetail = `clicked=${clicked} previews=${previews} filled=[${filled}] storedKind=${storedKind}`;
   }
   report(14, 'card click writes kind, 3 sim previews rendered', kindOk, kindDetail);
 

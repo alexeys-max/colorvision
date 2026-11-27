@@ -130,15 +130,18 @@ CV.getCorrectionMatrix = function (kind, severity, intensity) {
   return lerpMat(d, identity, i);
 };
 
-function buildSvgWithMatrix(matrix) {
+function buildSvgWithMatrix(matrix, content) {
   const token = Math.random().toString(36).slice(2, 10);
   const decode = CV.formatTable(CV.buildDecodeTable());
   const encode = CV.formatTable(CV.buildEncodeTable());
   const d = matrix;
   const values = [d[0], d[1], d[2], 0, 0, d[3], d[4], d[5], 0, 0, d[6], d[7], d[8], 0, 0, 0, 0, 0, 1, 0]
     .map((v) => v.toFixed(7)).join(' ');
+  const open = content
+    ? '<svg id="cv-svg-' + token + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 300 300" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">'
+    : '<svg id="cv-svg-' + token + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">';
   return (
-    '<svg id="cv-svg-' + token + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' +
+    open +
     '<filter id="cv-f-' + token + '" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' +
     '<feComponentTransfer in="SourceGraphic" result="lin">' +
     '<feFuncR type="table" tableValues="' + decode + '"/>' +
@@ -152,6 +155,7 @@ function buildSvgWithMatrix(matrix) {
     '<feFuncB type="table" tableValues="' + encode + '"/>' +
     '</feComponentTransfer>' +
     '</filter>' +
+    (content || '') +
     '</svg>'
   );
 }
@@ -162,7 +166,15 @@ CV.buildFilterSvg = function (kind, severity, intensity) {
 
 CV.buildSimSvg = function (kind) {
   const m = CV.getSimMatrix(kind, 1.0);
-  return m ? buildSvgWithMatrix(m) : null;
+  if (!m) return null;
+  const colors = ['#d32f2f', '#2e7d32', '#ef6c00', '#f9a825', '#ec407a', '#9e9e9e', '#1e88e5', '#7b1fa2', '#5d4037'];
+  let content = '<rect width="300" height="300" fill="#fafafa"/>';
+  for (let i = 0; i < 9; i++) {
+    const cx = 50 + (i % 3) * 100;
+    const cy = 50 + Math.floor(i / 3) * 100;
+    content += '<circle cx="' + cx + '" cy="' + cy + '" r="40" fill="' + colors[i] + '"/>';
+  }
+  return buildSvgWithMatrix(m, content);
 };
 
 globalThis.CV = CV;

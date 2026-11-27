@@ -26,6 +26,6 @@
   "cv_onb_intensity_label": { "message": "Korrekturstärke" },
   "cv_onb_skip": { "message": "Überspringen" },
   "cv_onb_done": { "message": "Fertig" },
-  "cv_popup_hotkey_hint": { "message": "Korrektur umschalten: Strg+Umschalt+U" },
-  "cv_onb_hotkey_hint": { "message": "Umschalten auch mit Strg+Umschalt+U" }
+  "cv_popup_hotkey_hint": { "message": "Korrektur ein- oder ausschalten: Strg+Umschalt+U" },
+  "cv_onb_hotkey_hint": { "message": "Korrektur lässt sich auch mit Strg+Umschalt+U ein- oder ausschalten" }
 }

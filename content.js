@@ -1,7 +1,7 @@
 const KINDS = ['protan', 'deutan', 'tritan'];
 
 let decision = { enabled: false, kind: 'deutan', severity: 1.0, intensity: 0.6 };
-let mutationRepairs = 0;
+let lastRepair = 0;
 let svgId = null;
 let filterId = null;
 let svgKind = null;
@@ -107,13 +107,23 @@ function ensureIntact() {
   }
 }
 
+let repairTimer = 0;
+
 const observer = new MutationObserver(() => {
   if (!decision.enabled) return;
   const svgGone = !svgId || !document.getElementById(svgId);
   const tokenGone = !filterId || document.documentElement.style.filter.indexOf(filterId) === -1;
   if (!svgGone && !tokenGone) return;
-  if (mutationRepairs >= 3) return;
-  mutationRepairs++;
+  const idle = 250 - (Date.now() - lastRepair);
+  if (idle > 0) {
+    if (!repairTimer) repairTimer = setTimeout(() => {
+      repairTimer = 0;
+      lastRepair = Date.now();
+      applyDecision();
+    }, idle);
+    return;
+  }
+  lastRepair = Date.now();
   applyDecision();
 });
 
